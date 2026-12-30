@@ -4261,6 +4261,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   function renderCurrentPage(animate = true) {
     const stage = $('pageStage');
     const fn = PAGE_RENDERERS[curPage] || PAGE_RENDERERS.home;
+    stage.classList.toggle('no-reanim', !animate);
     stage.innerHTML = fn();
     if (animate && uiPrefs.motion !== 'reduced') {
       stage.classList.remove('page-entering');
@@ -4336,7 +4337,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         <div class="card anim-item" style="--i:1">
           <div class="card-head">
             <h3>${ico('clock')}<span>${t('todaySessionTitle')}</span></h3>
-            <span class="badge badge-primary num">${S.mins || 15} ${t('minsShort')}</span>
+            <span class="badge badge-primary num" id="homeMinsBadge">${S.mins || 15} ${t('minsShort')}</span>
           </div>
           <p class="muted-xs" style="margin-bottom:10px">${t('noGear')}</p>
           <div class="row-between" style="margin-bottom:8px">
@@ -4353,12 +4354,12 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         <div class="card anim-item" style="--i:2">
           <div class="card-head">
             <h3>${ico('droplet')}<span>${t('waterTitle')}</span></h3>
-            <span class="badge badge-info num">${fluidGuard ? '—' : `<bdi dir="ltr">${waterN} / 8</bdi>`}</span>
+            <span class="badge badge-info num" id="waterBadge">${fluidGuard ? '—' : `<bdi dir="ltr">${waterN} / 8</bdi>`}</span>
           </div>
           ${fluidGuard
             ? `<p class="muted">${t('waterMedical')}</p>`
             : `<div class="cups-grid">${Array.from({ length: 8 }, (_, i) => `<button type="button" class="cup-btn ${i < waterN ? 'filled' : ''}" data-cup="${i + 1}" aria-label="${i + 1}"><span class="num">${i + 1}</span></button>`).join('')}</div>
-               <p class="muted-xs">${waterN >= 8 ? t('waterDone') : t('waterCount', { n: waterN })}</p>`}
+               <p class="muted-xs" id="waterNote">${waterN >= 8 ? t('waterDone') : t('waterCount', { n: waterN })}</p>`}
         </div>
       </div>
 
@@ -4419,15 +4420,21 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     $('homeCycleMins').onclick = () => {
       const opts = [10, 15, 20, 30, 45];
       S.mins = opts[(opts.indexOf(+(S.mins || 15)) + 1) % opts.length];
-      saveState(); renderCurrentPage(false);
+      saveState();
+      const mb = $('homeMinsBadge'); if (mb) mb.textContent = `${S.mins} ${t('minsShort')}`;
+      AudioStudio.playTap();
     };
     el.querySelectorAll('[data-cup]').forEach((b) => b.onclick = () => {
       const n = +b.dataset.cup;
       const cur = S.water && S.water.d === todayKey() ? S.water.n : 0;
-      S.water = { d: todayKey(), n: n === cur ? n - 1 : n };
+      const next = n === cur ? n - 1 : n;
+      S.water = { d: todayKey(), n: next };
       saveState();
-      if (S.water.n === 8) { burstConfetti(); if (audioPrefs.chime) AudioStudio.playChime(); toast(t('waterDone')); }
-      renderCurrentPage(false);
+      AudioStudio.playTap();
+      el.querySelectorAll('[data-cup]').forEach((c) => c.classList.toggle('filled', +c.dataset.cup <= next));
+      const wb = $('waterBadge'); if (wb) wb.innerHTML = `<bdi dir="ltr">${next} / 8</bdi>`;
+      const wn = $('waterNote'); if (wn) wn.textContent = next >= 8 ? t('waterDone') : t('waterCount', { n: next });
+      if (next === 8) { burstConfetti(); if (audioPrefs.chime) AudioStudio.playChime(); toast(t('waterDone')); }
     });
     el.querySelectorAll('[data-mood]').forEach((b) => b.onclick = () => {
       S.mood[iso()] = b.dataset.mood;

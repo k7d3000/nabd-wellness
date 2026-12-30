@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 112'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23D93B6A'/%3E%3Cstop offset='100%25' stop-color='%23E38548'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 100C57 97.6 16 70.5 14 41.5 12.6 21.8 27 10 42.5 10c8.7 0 15.1 4.8 17.5 11 2.4-6.2 8.8-11 17.5-11 15.5 0 29.9 11.8 28.5 31.5C104 70.5 63 97.6 60 100Z' fill='url(%23g)'/%3E%3Cpath d='M22 54h18l6.5-13 8 31 10-38 7.5 24 5.5-4H98' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=DM+Sans:wght@400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================================
    NABD DESIGN SYSTEM — Semantic Tokens (Zero !important, Light + Dark × 3 Palettes)
@@ -26,6 +26,7 @@
   --r-xl: 32px;
   --r-pill: 999px;
 
+  --section-gap: 16px;
   --sidebar-w: 256px;
   --topbar-h: 68px;
   --bottom-nav-h: 72px;
@@ -201,21 +202,8 @@ html {
   background: var(--bg);
 }
 html[dir="ltr"] {
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-latin: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-html[dir="ltr"] body { font-family: var(--font-body); letter-spacing: -0.005em; }
-html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] .splash-title, html[dir="ltr"] .brand-name, html[dir="ltr"] .topbar-title {
-  letter-spacing: -0.025em;
-  font-variation-settings: "SOFT" 65, "WONK" 1;
-}
-html[dir="ltr"] .splash-tagline {
-  font-family: var(--font-display); font-style: italic; font-weight: 500;
-  font-size: clamp(1.12rem, 2.8vw, 1.42rem);
-}
-html[dir="ltr"] .num, html[dir="ltr"] .stat-tile .val, html[dir="ltr"] .ring-center b, html[dir="ltr"] .prog-banner .mini-stats b {
-  font-family: var(--font-body); letter-spacing: -0.02em;
+  --font-body: var(--font-latin);
+  --font-display: var(--font-latin);
 }
 .lang-card[data-lang="ar"] .lc-native { font-family: 'Alexandria', 'IBM Plex Sans Arabic', sans-serif; }
 body {
@@ -479,7 +467,7 @@ html[dir="rtl"] .switch input:checked ~ .thumb { transform: translateX(-22px); }
 /* Grids */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
 .grid-2 > .card + .card, .grid-3 > .card + .card, .grid-auto > .card + .card { margin-top: 0; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .stack > .card + .card { margin-top: 0; }
@@ -555,7 +543,7 @@ table.nabd-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
   position: relative; display: inline-flex; max-width: 100%; overflow-x: auto;
   scrollbar-width: none; gap: 4px; padding: 5px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill);
-  margin-bottom: 20px;
+  align-self: flex-start;
 }
 .subtabs::-webkit-scrollbar { display: none; }
 .subtabs .tab-indicator {
@@ -693,8 +681,12 @@ details.nabd-acc > .acc-body { padding: 0 18px 16px; color: var(--ink-2); font-s
 }
 #pageStage {
   min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
   transform-origin: top center;
 }
+#pageStage > :is(.card, .nabd-acc, h3) { margin-block: 0; }
 .page-footer {
   text-align: center; color: var(--muted); font-size: 0.8rem;
   padding: 20px 16px 0; margin-top: 28px; border-top: 1px solid var(--border);
@@ -742,8 +734,8 @@ html[dir="rtl"] .drawer { transform: translateX(105%); }
 .page-hero {
   position: relative; overflow: hidden; border-radius: var(--r-xl);
   background: var(--hero-grad); border: 1px solid var(--border);
-  padding: 26px 28px; margin-bottom: 20px;
-  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  padding: 26px 28px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
 }
 .page-hero .hero-text { position: relative; z-index: 2; max-width: 560px; }
 .page-hero h2 { font-size: clamp(1.45rem, 2.8vw, 1.9rem); color: var(--ink); margin-bottom: 6px; }
@@ -754,11 +746,13 @@ html[dir="rtl"] .drawer { transform: translateX(105%); }
   display: grid; place-items: center; color: var(--primary); box-shadow: var(--shadow-sm);
 }
 
+.nutrition-notice > span { flex: 1 1 22rem; }
+
 /* Home Editorial Hero */
 .home-hero {
   position: relative; overflow: hidden; border-radius: var(--r-xl);
   background: var(--hero-grad); border: 1px solid var(--border);
-  padding: 28px 30px; margin-bottom: 20px;
+  padding: 28px 30px;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr); gap: 22px; align-items: center;
 }
 .home-hero h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.24; margin-bottom: 10px; }
@@ -810,9 +804,9 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 .mood-btn[aria-pressed="true"] svg { transform: scale(1.14); }
 
 /* Water Cups */
-.cups-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 12px 0; }
+.cups-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
 .cup-btn {
-  aspect-ratio: 0.8; min-height: 48px; padding: 0; border-radius: 12px;
+  width: 100%; aspect-ratio: 0.8; min-height: 48px; padding: 0; border-radius: 12px;
   border: 1.5px solid var(--border-strong); background: var(--surface-2);
   position: relative; overflow: hidden; flex-direction: column;
 }
@@ -857,7 +851,7 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 .home-hero .hero-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
 
 /* Advisor Avatars */
-.advisor-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+.advisor-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .adv-btn {
   flex-direction: column; gap: 8px; padding: 12px 6px; border-radius: var(--r-lg);
   border: 1.5px solid var(--border); background: var(--surface); min-height: 126px;
@@ -923,6 +917,7 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
   padding: 14px; border-radius: var(--r-md); border: 1.5px solid var(--border);
   background: var(--bg); text-align: start; width: 100%;
 }
+.lang-card[data-lang]:not([data-lang="ar"]) { --font-display: var(--font-latin); font-family: var(--font-latin); }
 .lang-card:hover { border-color: var(--primary); background: var(--surface); }
 .lang-card[aria-pressed="true"] {
   border-color: var(--primary); background: var(--primary-soft);
@@ -949,7 +944,7 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 }
 
 /* Streak Strip */
-.streak-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.streak-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
 .streak-day {
   padding: 10px 4px; border-radius: var(--r-sm); text-align: center;
   background: var(--surface-2); border: 1px solid var(--border);
@@ -1317,6 +1312,7 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 .page-entering { animation: pageEnter 0.4s var(--ease-spring) both; }
 .page-leaving { animation: pageExit 0.14s ease-in forwards; }
 .anim-item { animation: pageEnter 0.42s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+#pageStage .anim-item { animation-name: fadeIn; }
 #pageStage.no-reanim .anim-item { animation: none; opacity: 1; }
 .ob-step-anim { animation: slideInLTR 0.36s var(--ease-spring) both; }
 html[dir="rtl"] .ob-step-anim { animation-name: slideInRTL; }
@@ -4304,7 +4300,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         <div>${heroGroupSVG()}</div>
       </section>
 
-      <div class="grid-2" style="margin-bottom:16px">
+      <div class="grid-2">
         <div class="card anim-item" style="--i:1">
           <div class="card-head">
             <h3>${ico('clock')}<span>${t('todaySessionTitle')}</span></h3>
@@ -4334,13 +4330,13 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         </div>
       </div>
 
-      <div class="card anim-item" style="--i:3;margin-bottom:16px">
+      <div class="card anim-item" style="--i:3">
         <div class="card-head"><h3>${ico('sparkles')}<span>${t('moodTitle')}</span></h3></div>
         <div class="mood-row">${MOODS.map((m) => `<button type="button" class="mood-btn" data-mood="${m.k}" aria-pressed="${curMood === m.k}">${moodFaceSVG(m.k)}<span>${pickL(m.n)}</span></button>`).join('')}</div>
         ${moodObj ? `<div class="card card-soft" style="margin-top:12px;padding:12px 16px"><p style="margin:0;font-weight:500">${pickL(moodObj.say)}</p>${moodObj.k === 'sad' || moodObj.k === 'stress' ? `<p style="margin-top:8px"><button type="button" class="btn-soft btn-sm" data-go-page="advisors">${ico('message', 'i-sm')}<span>${t('askAdvisor')}</span></button></p>` : ''}</div>` : ''}
       </div>
 
-      <div class="grid-2" style="margin-bottom:16px">
+      <div class="grid-2">
         <div class="prog-banner anim-item" style="--i:4">
           <div class="row-between"><h3 style="margin:0">${t('progBannerH')}</h3>${ico('trophy')}</div>
           <div class="mini-stats">
@@ -4368,7 +4364,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         </div>
       </div>
 
-      <h3 style="margin:24px 0 12px;font-size:1.2rem">${t('discoverTitle')}</h3>
+      <h3 style="font-size:1.2rem">${t('discoverTitle')}</h3>
       <div class="grid-3">
         ${[
           ['plan', 'nav_plan', 'featPlanD', 'calendar'],
@@ -4461,7 +4457,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     if (hasFlag('dm')) notes.push(L5('السكري: تابعي السكر واحملي مصدراً سريعاً.', 'Diabetes: monitor glucose & keep fast carbs.', 'Kisukari: fuatilia sukari.', 'Diabète : surveillez glycémie.', 'Diabetes: Zucker prüfen.'));
 
     return header + `
-      ${!hasFlag('preg') ? `<div class="stats-grid anim-item" style="--i:0;margin-bottom:16px">
+      ${!hasFlag('preg') ? `<div class="stats-grid anim-item" style="--i:0">
         <div class="stat-tile"><span class="label">${t('bmiLbl')}</span><span class="val">${bmi.toFixed(1)}</span><span class="sub">${bmiCat}</span></div>
         <div class="stat-tile"><span class="label">${t('healthyRange')}</span><span class="val">${(18.5 * hM * hM).toFixed(0)}–${(24.9 * hM * hM).toFixed(0)}</span><span class="sub">kg</span></div>
         ${+p.waist ? `<div class="stat-tile"><span class="label">${t('waistRatio')}</span><span class="val">${(p.waist / p.height).toFixed(2)}</span><span class="sub">&lt; 0.50</span></div>` : ''}
@@ -4497,11 +4493,11 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         </table></div>
       </div>
 
-      <div class="grid-2" style="margin-top:16px">
+      <div class="grid-2">
         <div class="card anim-item" style="--i:5"><h3>${t('strA')}</h3><ol style="padding-inline-start:18px;margin:8px 0 0">${ex.A.map((x) => `<li>${pickL(x)}</li>`).join('')}</ol></div>
         <div class="card anim-item" style="--i:6"><h3>${t('strB')}</h3><ol style="padding-inline-start:18px;margin:8px 0 0">${ex.B.map((x) => `<li>${pickL(x)}</li>`).join('')}</ol></div>
       </div>
-      <div class="card card-tip anim-item" style="--i:7;margin-top:16px">${t('busyTip')}</div>`;
+      <div class="card card-tip anim-item" style="--i:7">${t('busyTip')}</div>`;
   };
 
   PAGE_BINDERS.plan = (el) => {
@@ -4530,7 +4526,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     $('expWord')?.addEventListener('click', () => exportDoc('nabd-plan.doc', `${t('brand')} — ${t('planTitle')}`, buildPlanSummaryHTML()));
   };
 
-  /* --- PAGE 3: STUDIO & LIBRARY (2-FRAME STOP-MOTION + MOTION BLUR) --- */
+  /* --- PAGE 3: STUDIO & LIBRARY --- */
   const STOPMO_PROFILES = {
     march:   { base: 'march',   dx: '10px', dy: '-5px',  dur: '1.5s' },
     walk:    { base: 'march',   dx: '10px', dy: '-5px',  dur: '1.4s' },
@@ -4559,9 +4555,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     const prof = STOPMO_PROFILES[motionKey] || STOPMO_PROFILES.march;
     const srcA = IMG_ASSETS['pose_' + prof.base] || IMG_ASSETS.pose_march;
     const srcB = IMG_ASSETS['pose_' + prof.base + '_b'] || srcA;
+    const still = motionKey === 'calm';
     return `<div class="stopmo-stage ${opts.paused ? 'is-paused' : ''}" data-mstage="${esc(stageId)}" style="--sm-dur:${prof.dur}" role="img" aria-label="${esc(opts.alt || motionKey)}">
-      <img class="sm-frame sm-a" src="${srcA}" alt="" aria-hidden="true">
-      <img class="sm-frame sm-b" src="${srcB}" alt="" aria-hidden="true">
+      <img class="sm-frame${still ? '' : ' sm-a'}" src="${srcA}" alt="" aria-hidden="true">
+      ${still ? '' : `<img class="sm-frame sm-b" src="${srcB}" alt="" aria-hidden="true">`}
     </div>`;
   }
 
@@ -4600,8 +4597,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         <h3>${t('mySavedEx')}</h3>
         ${saved.length ? `<div class="chips" style="margin-top:8px">${saved.map((id) => `<span class="badge badge-primary">${pickL(MOVES[id]?.name || '')}</span>`).join('')}</div>` : `<p class="muted-xs">${t('addExHint')}</p>`}
       </div>
-      <div class="chips anim-item" style="--i:1;margin:16px 0">${Object.entries(LIB_PARTS).map(([k, v]) => `<button type="button" class="chip" data-lpart="${k}" aria-pressed="${k === curLibPart}">${pickL(v.name)}</button>`).join('')}</div>
-      <div class="grid-2" style="margin-bottom:20px">${partObj.items.map((item, i) => {
+      <div class="chips anim-item" style="--i:1">${Object.entries(LIB_PARTS).map(([k, v]) => `<button type="button" class="chip" data-lpart="${k}" aria-pressed="${k === curLibPart}">${pickL(v.name)}</button>`).join('')}</div>
+      <div class="grid-2">${partObj.items.map((item, i) => {
         const risky = isRisky(item.c);
         const key = `lib_${curLibPart}_${i}`;
         return `<div class="card lib-card ${risky ? 'card-warn' : ''} anim-item" style="--i:${i}">
@@ -4617,7 +4614,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
           </div>
         </div>`;
       }).join('')}</div>
-      <h3 style="margin-bottom:10px">${t('healthGuideTitle')}</h3>
+      <h3>${t('healthGuideTitle')}</h3>
       ${HEALTH_GUIDE.map((g) => `<details class="nabd-acc" ${hasFlag(g.key) ? 'open' : ''}><summary>${pickL(g.title)}</summary><div class="acc-body"><p><strong>${t('goodLabel')}:</strong> ${pickL(g.good)}</p><p><strong>${t('avoidLabel')}:</strong> ${pickL(g.no)}</p><p><strong>${t('seeDocLabel')}:</strong> ${pickL(g.doc)}</p></div></details>`).join('')}`;
   };
   PAGE_BINDERS.studio = (el) => {
@@ -4636,15 +4633,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     if (noDiet()) return header + `<div class="card card-warn">${t('edWarn')}</div>`;
     const flag = sickDiet(), k = calcKcal(), d = flag ? 'bal' : (DIETS[S.diet] ? S.diet : 'bal'), off = S.foodOff || [];
     return header + `
-      <div class="card card-warn row-between anim-item" style="--i:0">
+      <div class="card card-warn row-between nutrition-notice anim-item" style="--i:0">
         <span>${t('foodWarn')}</span>
         <button type="button" class="btn-sm" id="foodAskBtn">${t('askNutri')}</button>
       </div>
       ${flag ? `<div class="card card-warn anim-item" style="--i:1">${t('flagNoKcal')}</div>` : `
-        <div class="stats-grid anim-item" style="--i:1;margin-bottom:16px">
-          ${k ? `<div class="stat-tile"><span class="label">${t('dailyKcal')}</span><span class="val">${k.target}</span><span class="sub">${t('kcalUnit')}</span></div>
-                 <div class="stat-tile"><span class="label">${t('maintKcal')}</span><span class="val">${k.maint}</span><span class="sub">${t('kcalUnit')}</span></div>` : ''}
-        </div>
+        ${k ? `<div class="stats-grid anim-item" style="--i:1">
+          <div class="stat-tile"><span class="label">${t('dailyKcal')}</span><span class="val">${k.target}</span><span class="sub">${t('kcalUnit')}</span></div>
+          <div class="stat-tile"><span class="label">${t('maintKcal')}</span><span class="val">${k.maint}</span><span class="sub">${t('kcalUnit')}</span></div>
+        </div>` : ''}
         <div class="card anim-item" style="--i:2">
           <h3>${t('chooseDiet')}</h3>
           <div class="chips" style="margin:10px 0">${Object.entries(DIETS).map(([x, v]) => `<button type="button" class="chip" data-diet="${x}" aria-pressed="${x === d}">${pickL(v.n)}</button>`).join('')}</div>
@@ -4744,7 +4741,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     };
 
     return header + `
-      <div class="grid-2" style="margin-bottom:16px">
+      <div class="grid-2">
         <div class="card row anim-item" style="--i:0;gap:20px;align-items:center">
           <div class="ring-wrap" style="width:112px;height:112px;flex:none">
             <svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="46" fill="none" stroke="var(--surface-2)" stroke-width="11"/><circle cx="56" cy="56" r="46" fill="none" stroke="var(--primary)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${dash} ${circ}"/></svg>
@@ -4797,8 +4794,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     if (sub === 'stories') {
       const omani = STORIES.filter((s) => s.group === 'om'), arab = STORIES.filter((s) => s.group === 'ar');
       const card = (s, i) => `<div class="card anim-item" style="--i:${i}"><h3>${pickL(s.name)}</h3><p class="muted">${pickL(s.body)}</p><span class="badge">${esc(s.src)}</span></div>`;
-      return header + `<h3 style="margin:6px 0 12px">${t('omaniMoms')}</h3><div class="grid-2" style="margin-bottom:20px">${omani.map(card).join('')}</div>
-        <h3 style="margin:6px 0 12px">${t('arabHeroes')}</h3><div class="grid-2">${arab.map(card).join('')}</div>`;
+      return header + `<h3>${t('omaniMoms')}</h3><div class="grid-2">${omani.map(card).join('')}</div>
+        <h3>${t('arabHeroes')}</h3><div class="grid-2">${arab.map(card).join('')}</div>`;
     }
     const pr = S.prog || {};
     return header + `<div class="grid-2">${PROGS.map((p, idx) => {
@@ -4873,7 +4870,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
           <a class="btn btn-sm" style="background:var(--danger);color:#fff;border-color:transparent" href="tel:9999">${ico('phone', 'i-sm')}<span>9999</span></a>
         </div>
 
-        <div class="card anim-item" style="--i:1;margin-bottom:14px">
+        <div class="card anim-item" style="--i:1">
           <div class="row-between" style="gap:12px;margin-bottom:12px">
             <div>
               <h3 style="margin:0 0 4px">${t('clinicsTitle')}</h3>
@@ -4959,7 +4956,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       <div class="card anim-item" style="--i:0">
         <label class="field" style="max-width:300px"><span>${t('sortByArea')}</span><select id="dirArea"><option value="">${t('chooseArea')}</option>${Object.keys(AREAS_GEO).map((a) => `<option value="${a}" ${a === S.area ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
       </div>
-      <div class="chips anim-item" style="--i:1;margin:14px 0">${Object.entries(DIR_CATS).map(([k, v]) => `<button type="button" class="chip" data-dcat="${k}" aria-pressed="${k === curDirCat}">${pickL(v.n)}</button>`).join('')}</div>
+      <div class="chips anim-item" style="--i:1">${Object.entries(DIR_CATS).map(([k, v]) => `<button type="button" class="chip" data-dcat="${k}" aria-pressed="${k === curDirCat}">${pickL(v.n)}</button>`).join('')}</div>
       <div class="grid-2">${sorted.map(([nm, ar, tel, url, desc, km], i) => `
         <div class="card anim-item" style="--i:${i}">
           <div class="row-between"><h3 style="margin:0">${pickL(nm)}</h3>${km != null ? `<span class="badge badge-primary num">${km < 1.5 ? t('inYourArea') : t('approxDist', { km: Math.round(km) })}</span>` : ''}</div>
@@ -5028,7 +5025,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
           <button type="submit" class="btn-primary">${t('send')}</button>
         </form>
       </div>
-      <h3 style="margin:20px 0 10px">${t('faqTitle')}</h3>
+      <h3>${t('faqTitle')}</h3>
       ${FAQS.map(([q, a]) => `<details class="nabd-acc"><summary>${pickL(q)}</summary><div class="acc-body"><p>${pickL(a)}</p></div></details>`).join('')}`;
   };
   PAGE_BINDERS.advisors = (el) => {

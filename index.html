@@ -1345,6 +1345,7 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 .page-entering { animation: pageEnter 0.4s var(--ease-spring) both; }
 .page-leaving { animation: pageExit 0.14s ease-in forwards; }
 .anim-item { animation: pageEnter 0.42s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+#pageStage.no-reanim .anim-item { animation: none; opacity: 1; }
 .ob-step-anim { animation: slideInLTR 0.36s var(--ease-spring) both; }
 html[dir="rtl"] .ob-step-anim { animation-name: slideInRTL; }
 

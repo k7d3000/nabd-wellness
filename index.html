@@ -831,6 +831,7 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 .feat-card .feat-meta b { display: block; font-family: var(--font-display); font-size: 1.04rem; color: var(--ink); margin-bottom: 3px; }
 .feat-card .feat-meta small { display: block; color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
 .feat-card .feat-art { width: 84px; height: 84px; flex: none; border-radius: var(--r-md); overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+.resource-link .feat-art { width: 48px; height: 48px; color: var(--primary); }
 
 /* Exercise Figure Cards */
 .pose-card {
@@ -2627,7 +2628,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       myLevel: 'مستواي', myTime: 'وقتي اليوم', byPlan: 'حسب البرنامج',
       // Studio Page
       studioTitle: 'استوديو التمارين والمكتبة', studioSub: 'رسومات بزي محتشم مع خطوات واضحة وتعديلات آمنة',
-      tabIllustrated: 'تمارين مصوّرة', tabLibrary: 'المكتبة وتماريني',
+      tabIllustrated: 'تمارين مصوّرة', tabLibrary: 'المكتبة وتماريني', tabVideos: 'فيديوهات',
+      exerciseVideos: 'فيديوهات التمارين',
       tryPlayer: 'جرّبي في المشغّل', wantGrow: 'ماذا تريدين أن تنمّي؟', sugForCond: 'مقترحات تناسب حالتكِ الصحية',
       noCondSug: 'لم تسجلي حالة تحتاج مقترحات خاصة. اختاري من أهدافكِ أو من المكتبة.',
       mySavedEx: 'تماريني المحفوظة', addExHint: 'اضغطي + على أي تمرين لحفظه هنا.',
@@ -2666,6 +2668,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       // Explore Page
       exploreTitle: 'اكتشفي عُمان', exploreSub: 'الطقس ونصيحة التمرين، دليل مسقط، وفعاليات 2027',
       tabWeather: 'الطقس ورياضتي', tabClinics: 'أقرب عيادة', tabGuide: 'دليل مسقط', tabEvents: 'فعاليات 2027',
+      tabLinks: 'روابط', usefulLinks: 'روابط قد تهمّكِ',
       qrBtn: 'الجوال QR', qrTitle: 'افتحي نبض على جوالكِ', qrSub: 'وجّهي كاميرا الهاتف إلى الرمز للدخول فوراً',
       qrKiosk: 'تكبير للعرض', qrNormal: 'حجم عادي',
       clinicsTitle: 'أقرب عيادة ومستشفى لكِ', clinicsSub: 'حدّدي موقعكِ لعرض الأقرب فوراً أو افتحي خرائط جوجل',
@@ -2798,7 +2801,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       logComplete: 'Log Complete', startTimer: 'Start Timer', timeUp: 'Time\'s up!',
       myLevel: 'My level', myTime: 'Time today', byPlan: 'Follow plan',
       studioTitle: 'Exercise Studio & Library', studioSub: 'Modest editorial illustrations with clear form and safe swaps',
-      tabIllustrated: 'Illustrated Moves', tabLibrary: 'Library & My Moves',
+      tabIllustrated: 'Illustrated Moves', tabLibrary: 'Library & My Moves', tabVideos: 'Videos',
+      exerciseVideos: 'Exercise videos',
       tryPlayer: 'Try in Player', wantGrow: 'What would you like to build?', sugForCond: 'Suggestions for your health profile',
       noCondSug: 'No special condition adjustments needed. Explore by goal or library.',
       mySavedEx: 'My Saved Exercises', addExHint: 'Tap + on any exercise to save it here.',
@@ -2833,6 +2837,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       omaniMoms: 'Omani Mothers Moving Despite Busy Lives', arabHeroes: 'Inspiring Arab Women',
       exploreTitle: 'Explore Oman', exploreSub: 'Weather tips, Muscat directory, and 2027 events',
       tabWeather: 'Weather & Activity', tabClinics: 'Nearest Clinics', tabGuide: 'Muscat Directory', tabEvents: '2027 Events',
+      tabLinks: 'Links', usefulLinks: 'Links you might find useful',
       qrBtn: 'Phone QR', qrTitle: 'Open Nabd on Your Phone', qrSub: 'Point your phone camera at this code to join right away',
       qrKiosk: 'Large Screen View', qrNormal: 'Normal Size',
       clinicsTitle: 'Nearest Clinics & Hospitals', clinicsSub: 'Use GPS to sort by distance or open live clinics on Google Maps',
@@ -2961,7 +2966,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       logComplete: 'Rekodi Imekamilika', startTimer: 'Anza Kipima Muda', timeUp: 'Muda umeisha!',
       myLevel: 'Kiwango changu', myTime: 'Muda wa leo', byPlan: 'Kufuata mpango',
       studioTitle: 'Studio ya Mazoezi', studioSub: 'Vielelezo vya staha, mwendo halisi na maelekezo rahisi',
-      tabIllustrated: 'Picha za Mazoezi', tabLibrary: 'Maktaba Yangu',
+      tabIllustrated: 'Picha za Mazoezi', tabLibrary: 'Maktaba Yangu', tabVideos: 'Video',
+      exerciseVideos: 'Video za mazoezi',
       tryPlayer: 'Jaribu Sasa', wantGrow: 'Ungependa kuimarisha nini?', sugForCond: 'Mapendekezo kwa afya yako',
       noCondSug: 'Haujaweka hali maalum. Chagua kutoka malengo au maktaba.',
       mySavedEx: 'Mazoezi Niliyohifadhi', addExHint: 'Bonyeza + kwenye zoezi lolote kulihifadhi.',
@@ -2996,6 +3002,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       omaniMoms: 'Akina Mama wa Oman Wanaojishughulisha', arabHeroes: 'Wanawake Wengine Wanaohamasisha',
       exploreTitle: 'Gundua Oman', exploreSub: 'Hali ya hewa, mwongozo wa Muscat, na matukio ya 2027',
       tabWeather: 'Hali ya Hewa', tabClinics: 'Kliniki za Karibu', tabGuide: 'Mwongozo Muscat', tabEvents: 'Matukio 2027',
+      tabLinks: 'Viungo', usefulLinks: 'Viungo vinavyoweza kukufaa',
       qrBtn: 'Simu QR', qrTitle: 'Fungua Nabd Kwenye Simu', qrSub: 'Elekeza kamera ya simu kwenye msimbo huu kuingia mara moja',
       qrKiosk: 'Ukubwa wa Skrini', qrNormal: 'Ukubwa wa Kawaida',
       clinicsTitle: 'Kliniki na Hospitali za Karibu', clinicsSub: 'Tumia GPS kuona zilizo karibu au fungua Google Maps',
@@ -3124,7 +3131,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       logComplete: 'Marquer terminé', startTimer: 'Démarrer le chrono', timeUp: 'Temps écoulé !',
       myLevel: 'Mon niveau', myTime: 'Temps dispo', byPlan: 'Selon le plan',
       studioTitle: 'Studio & bibliothèque', studioSub: 'Illustrations éditoriales modestes et conseils clairs',
-      tabIllustrated: 'Mouvements illustrés', tabLibrary: 'Bibliothèque',
+      tabIllustrated: 'Mouvements illustrés', tabLibrary: 'Bibliothèque', tabVideos: 'Vidéos',
+      exerciseVideos: 'Vidéos d’exercices',
       tryPlayer: 'Lancer le lecteur', wantGrow: 'Que voulez-vous développer ?', sugForCond: 'Suggestions selon votre santé',
       noCondSug: 'Aucune restriction détectée. Explorez par objectif ou bibliothèque.',
       mySavedEx: 'Mes exercices favoris', addExHint: 'Appuyez sur + pour enregistrer un exercice.',
@@ -3159,6 +3167,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       omaniMoms: 'Mères omanaises inspirantes', arabHeroes: 'Femmes arabes inspirantes',
       exploreTitle: 'Explorer Oman', exploreSub: 'Météo, guide de Mascate et calendrier 2027',
       tabWeather: 'Météo & sport', tabClinics: 'Cliniques proches', tabGuide: 'Guide Mascate', tabEvents: 'Événements 2027',
+      tabLinks: 'Liens', usefulLinks: 'Des liens qui pourraient vous intéresser',
       qrBtn: 'Mobile QR', qrTitle: 'Ouvrir Nabd sur téléphone', qrSub: 'Scannez ce code avec votre téléphone pour ouvrir le site',
       qrKiosk: 'Mode grand écran', qrNormal: 'Taille normale',
       clinicsTitle: 'Cliniques & hôpitaux proches', clinicsSub: 'Utilisez le GPS pour trier ou ouvrez Google Maps',
@@ -3287,7 +3296,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       logComplete: 'Als erledigt markieren', startTimer: 'Timer starten', timeUp: 'Zeit um!',
       myLevel: 'Mein Level', myTime: 'Zeit heute', byPlan: 'Laut Plan',
       studioTitle: 'Übungsstudio & Bibliothek', studioSub: 'Stilvolle Illustrationen mit klaren Schritten',
-      tabIllustrated: 'Illustrierte Übungen', tabLibrary: 'Bibliothek',
+      tabIllustrated: 'Illustrierte Übungen', tabLibrary: 'Bibliothek', tabVideos: 'Videos',
+      exerciseVideos: 'Übungsvideos',
       tryPlayer: 'Im Player starten', wantGrow: 'Was möchtest du stärken?', sugForCond: 'Empfehlungen für dein Profil',
       noCondSug: 'Keine besonderen Einschränkungen. Wähle frei nach Ziel.',
       mySavedEx: 'Gespeicherte Übungen', addExHint: 'Tippe auf +, um eine Übung zu speichern.',
@@ -3322,6 +3332,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       omaniMoms: 'Omanische Mütter in Bewegung', arabHeroes: 'Inspirierende Frauen',
       exploreTitle: 'Oman entdecken', exploreSub: 'Wettertipps, Maskat-Guide und Events 2027',
       tabWeather: 'Wetter & Sport', tabClinics: 'Nächste Kliniken', tabGuide: 'Maskat-Guide', tabEvents: 'Events 2027',
+      tabLinks: 'Links', usefulLinks: 'Links, die Sie interessieren könnten',
       qrBtn: 'Handy-QR', qrTitle: 'Nabd am Handy öffnen', qrSub: 'Halte die Handykamera auf den Code, um direkt zu öffnen',
       qrKiosk: 'Großansicht', qrNormal: 'Normale Größe',
       clinicsTitle: 'Nächste Kliniken & Krankenhäuser', clinicsSub: 'GPS aktivieren oder nächste Kliniken auf Google Maps öffnen',
@@ -4258,6 +4269,18 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     return `<div class="page-hero anim-item"><div class="hero-text"><h2>${title}</h2><p>${sub}</p></div><div class="hero-icon">${ico(iconName, 'i-xl')}</div></div>`;
   }
 
+  function renderResourceLinks(heading, resources, icon) {
+    return `<h3>${heading}</h3>
+      <div class="grid-2">${resources.map(({ title, url, detail }) => `
+        <a class="feat-card resource-link" href="${url}" target="_blank" rel="noopener">
+          <span class="feat-meta">
+            <b>${pickL(title)}</b>
+            <small><bdi>${detail}</bdi></small>
+          </span>
+          <span class="feat-art">${ico(icon, 'i-lg')}</span>
+        </a>`).join('')}</div>`;
+  }
+
   function animWrap(html, idx = 0) {
     return html.replace(/^(<[a-z]+[^>]*class=")/, `$1anim-item `).replace(/^<[a-z]+/, (m) => `${m} style="--i:${idx}"`);
   }
@@ -4567,10 +4590,37 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     return `<ol class="ex-steps">${steps.map((s, idx) => `<li><span class="st-n">${idx + 1}</span><span>${pickL(s)}</span></li>`).join('')}</ol>`;
   }
 
+  const EXERCISE_VIDEOS = [
+    {
+      title: L5('تمارين أثناء العمل على المكتب', 'Desk exercises', 'Mazoezi ya mezani', 'Exercices au bureau', 'Übungen am Schreibtisch'),
+      url: 'https://www.youtube.com/watch?v=AxevItyxS64',
+      detail: 'YouTube · WHO Eastern Mediterranean Region · 2:55'
+    },
+    {
+      title: L5('إطالة الكتفين وأعلى الظهر أثناء الجلوس', 'Seated shoulder and upper-back stretches', 'Kunyoosha mabega na sehemu ya juu ya mgongo ukiwa umeketi', 'Étirements assis des épaules et du haut du dos', 'Dehnübungen für Schultern und oberen Rücken im Sitzen'),
+      url: 'https://www.youtube.com/watch?v=GcPujVayIbI',
+      detail: 'YouTube · Cambridge University Hospitals · 1:16'
+    },
+    {
+      title: L5('تمارين تقوية للمبتدئات (النسخة العربية)', 'Beginner strength exercises (Arabic edition)', 'Mazoezi ya kuimarisha misuli kwa wanaoanza (toleo la Kiarabu)', 'Renforcement musculaire pour débuter (version arabe)', 'Kraftübungen für den Einstieg (arabische Version)'),
+      url: 'https://www.youtube.com/watch?v=PrymBboxGkY',
+      detail: 'YouTube · Newcastle Hospitals · 10:04'
+    },
+    {
+      title: L5('المشي في المنزل مع دينيس أوستن', 'Indoor walking with Denise Austin', 'Kutembea ndani ya nyumba na Denise Austin', 'Marche à domicile avec Denise Austin', 'Gehtraining zu Hause mit Denise Austin'),
+      url: 'https://www.youtube.com/watch?v=EWNr9SIHGq0',
+      detail: 'YouTube · AARP'
+    }
+  ];
+
   PAGE_RENDERERS.studio = () => {
     const sub = curSub.studio || 'illustrated';
     const header = pageHero('dumbbell', t('studioTitle'), t('studioSub')) +
-      renderSubTabs('studio', [['illustrated', t('tabIllustrated')], ['library', t('tabLibrary')]], sub);
+      renderSubTabs('studio', [['illustrated', t('tabIllustrated')], ['videos', t('tabVideos')], ['library', t('tabLibrary')]], sub);
+
+    if (sub === 'videos') {
+      return header + renderResourceLinks(t('exerciseVideos'), EXERCISE_VIDEOS, 'play');
+    }
 
     if (sub === 'illustrated') {
       return header + `<div class="grid-2">${MOVES.map((m, i) => `
@@ -4843,10 +4893,27 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     return 2 * R * Math.asin(Math.sqrt(a));
   }
 
+  const OMAN_SPORTS_LINKS = [
+    {
+      title: L5('وزارة الثقافة والرياضة والشباب', 'Ministry of Culture, Sports and Youth', 'Wizara ya Utamaduni, Michezo na Vijana', 'Ministère de la Culture, des Sports et de la Jeunesse', 'Ministerium für Kultur, Sport und Jugend'),
+      url: 'https://mcsy.gov.om/',
+      detail: 'mcsy.gov.om'
+    },
+    {
+      title: L5('اللجنة الأولمبية العمانية', 'Oman Olympic Committee', 'Kamati ya Olimpiki ya Oman', 'Comité olympique d’Oman', 'Olympisches Komitee Omans'),
+      url: 'https://ooc.om/',
+      detail: 'ooc.om'
+    }
+  ];
+
   PAGE_RENDERERS.explore = () => {
     const sub = curSub.explore || 'clinics';
     const header = pageHero('compass', t('exploreTitle'), t('exploreSub')) +
-      renderSubTabs('explore', [['clinics', t('tabClinics')], ['weather', t('tabWeather')], ['guide', t('tabGuide')], ['events', t('tabEvents')]], sub);
+      renderSubTabs('explore', [['clinics', t('tabClinics')], ['links', t('tabLinks')], ['weather', t('tabWeather')], ['guide', t('tabGuide')], ['events', t('tabEvents')]], sub);
+
+    if (sub === 'links') {
+      return header + renderResourceLinks(t('usefulLinks'), OMAN_SPORTS_LINKS, 'globe');
+    }
 
     if (sub === 'clinics') {
       const origin = userGeo ? [userGeo.lat, userGeo.lng] : AREAS_GEO[S.area] || AREAS_GEO['القرم'];

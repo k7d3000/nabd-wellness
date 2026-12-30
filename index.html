@@ -235,7 +235,7 @@ a {
 }
 a:hover { text-decoration: underline; opacity: 0.9; }
 img, svg { max-width: 100%; }
-[hidden], #splash[hidden], #onb[hidden], #authScreen[hidden], #appShell[hidden], .modal-backdrop[hidden], .player-modal[hidden], #fabCheckin[hidden], #demoBanner[hidden], .card[hidden] { display: none; }
+[hidden], #splash[hidden], #onb[hidden], #authScreen[hidden], #appShell[hidden], #appShell[hidden] ~ #bottomNav, #bottomNav[hidden], #floatingQrBtn[hidden], #qrModal[hidden], .modal-backdrop[hidden], .player-modal[hidden], #fabCheckin[hidden], #demoBanner[hidden], .card[hidden] { display: none; }
 .num, .tabular { font-variant-numeric: tabular-nums; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -1058,24 +1058,111 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 /* Auth Screen */
 #authScreen {
   min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 28px 18px;
+  padding: max(28px, calc(env(safe-area-inset-top) + 14px)) 16px max(32px, calc(env(safe-area-inset-bottom) + 20px));
 }
 .auth-card {
   width: 100%; max-width: 460px; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--r-xl);
-  padding: 32px 28px; box-shadow: var(--shadow-lg);
+  padding: 28px 24px; box-shadow: var(--shadow-lg);
 }
-.auth-head { text-align: center; margin-bottom: 22px; }
-.auth-head svg {
-  width: 68px; height: 64px; margin: 0 auto 10px;
+.auth-head { text-align: center; margin-bottom: 20px; }
+.auth-logo {
+  width: 72px; height: 68px; margin: 0 auto 12px;
   filter: drop-shadow(0 8px 18px var(--primary-glow));
 }
 
+/* Floating QR Button (visible on Splash & Auth for laptop display) */
+.floating-qr {
+  position: fixed; top: max(16px, calc(env(safe-area-inset-top) + 8px)); inset-inline-end: 16px; z-index: 126;
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 38px; padding: 6px 13px; border-radius: var(--r-pill);
+  background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong); color: var(--ink);
+  font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-sm);
+}
+.floating-qr:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+
+/* QR Code Modal */
+.qr-card { text-align: center; max-width: 420px; }
+.qr-card.is-kiosk { max-width: 540px; padding: 30px 26px; }
+.qr-frame {
+  width: min(236px, 68vw); aspect-ratio: 1; margin: 14px auto;
+  padding: 14px; border-radius: 22px; background: #FFFFFF;
+  border: 1.5px solid var(--border); box-shadow: var(--shadow-md);
+  display: grid; place-items: center;
+  transition: width 0.3s var(--ease-spring);
+}
+.qr-card.is-kiosk .qr-frame { width: min(340px, 80vw); padding: 18px; }
+.qr-frame svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+.qr-url-pill {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  padding: 7px 14px; border-radius: var(--r-pill);
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 0.82rem; font-weight: 600; color: var(--ink-2);
+  word-break: break-all; margin-bottom: 14px;
+}
+
+/* Exercise Animated Motion Stage & Step Guide */
+.motion-stage {
+  width: 100%; height: 100%; position: relative;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, var(--primary-soft), transparent 68%), var(--surface-2);
+  overflow: hidden;
+}
+.motion-stage svg.ex-anim { width: 100%; height: 100%; display: block; object-fit: contain; }
+.motion-stage.is-paused * { animation-play-state: paused; }
+.stage-bar {
+  position: absolute; bottom: 8px; inset-inline: 8px; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  pointer-events: none;
+}
+.stage-pill {
+  pointer-events: auto; min-height: 26px; padding: 3px 9px; font-size: 0.7rem; font-weight: 700;
+  border-radius: var(--r-pill); border: 1px solid var(--border);
+  background: var(--surface-glass); backdrop-filter: blur(8px); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.stage-pill:hover { border-color: var(--primary); color: var(--primary); }
+.lib-card { display: flex; flex-direction: column; gap: 12px; }
+.lib-stage {
+  width: 100%; height: 192px; border-radius: var(--r-md); overflow: hidden;
+  border: 1px solid var(--border); position: relative; background: var(--surface-2);
+}
+.ex-steps {
+  list-style: none; padding: 0; margin: 10px 0 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ex-steps li {
+  display: flex; align-items: flex-start; gap: 8px; font-size: 0.84rem; color: var(--ink-2);
+  line-height: 1.45; text-align: start;
+}
+.ex-steps .st-n {
+  width: 20px; height: 20px; border-radius: 50%; flex: none; margin-top: 1px;
+  background: var(--primary-soft); color: var(--primary);
+  display: grid; place-items: center; font-size: 0.72rem; font-weight: 800;
+}
+
+/* Nearest Clinics */
+.emergency-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 18px; border-radius: var(--r-lg);
+  background: var(--danger-soft); border: 1.5px solid var(--danger);
+  margin-bottom: 14px;
+}
+.emergency-strip b { color: var(--danger); font-size: 0.96rem; }
+.clinic-card.is-nearest {
+  border: 1.5px solid var(--primary);
+  box-shadow: 0 12px 28px -12px var(--primary-glow);
+}
+.clinic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+
 /* Modals (Check-in & Guided Player) */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 130; padding: 16px;
+  position: fixed; inset: 0; z-index: 130;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   background: rgba(12, 10, 20, 0.58); backdrop-filter: blur(8px);
   display: flex; align-items: center; justify-content: center; overflow-y: auto;
+  overscroll-behavior: contain;
   animation: fadeIn 0.22s ease both;
 }
 .modal-card {
@@ -1087,19 +1174,22 @@ html[data-mode="dark"] .prog-banner .btn-white { color: #1C1524; }
 .player-modal {
   position: fixed; inset: 0; z-index: 140; background: var(--bg);
   background-image: radial-gradient(600px circle at 50% 20%, var(--orb-1), transparent 65%);
-  display: flex; flex-direction: column; padding: 20px; overflow-y: auto;
+  display: flex; flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain;
   animation: fadeIn 0.25s ease both;
 }
 .player-inner {
   width: 100%; max-width: 540px; margin: 0 auto; flex: 1;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
 }
 .player-fig {
-  width: 210px; height: 280px; margin: 0 auto; border-radius: var(--r-xl);
-  background: #FBF0EC; border: 1px solid var(--border);
+  width: 230px; height: 246px; margin: 0 auto; border-radius: var(--r-xl);
+  background: #FBF0EC; border: 1px solid var(--border); position: relative;
   display: grid; place-items: center; overflow: hidden; box-shadow: var(--shadow-md);
 }
 .player-fig img, .player-fig svg { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.player-fig .motion-stage svg.ex-anim { object-fit: contain; }
 
 /* Toasts (bottom-center snackbar — never covers topbar or demo banner) */
 #toastHost {
@@ -1209,6 +1299,33 @@ html[dir="rtl"] .ob-step-anim { animation-name: slideInRTL; }
 .rain-drop { animation: rainFall 1.3s ease-in infinite; }
 @keyframes rainFall { 0% { transform: translateY(-4px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
 
+/* Exercise Demo Keyframes (Clear Biomechanical Motion Loops) */
+@keyframes exMarchL { 0%, 45%, 100% { transform: translateY(0) rotate(0deg); } 22% { transform: translateY(-18px) rotate(-16deg); } }
+@keyframes exMarchR { 0%, 50%, 100% { transform: translateY(0) rotate(0deg); } 72% { transform: translateY(-18px) rotate(16deg); } }
+@keyframes exArmSwingL { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(22deg); } }
+@keyframes exArmSwingR { 0%, 100% { transform: rotate(22deg); } 50% { transform: rotate(-16deg); } }
+@keyframes exShRoll { 0% { transform: translate(0, 0); } 25% { transform: translate(0, -7px); } 50% { transform: translate(5px, -3px); } 75% { transform: translate(3px, 4px); } 100% { transform: translate(0, 0); } }
+@keyframes exSquatBody { 0%, 14%, 100% { transform: translate(0, 0); } 50%, 62% { transform: translate(-10px, 24px); } }
+@keyframes exSquatArms { 0%, 14%, 100% { transform: rotate(0deg); } 50%, 62% { transform: rotate(-44deg); } }
+@keyframes exWallPush { 0%, 12%, 100% { transform: rotate(0deg); } 50%, 60% { transform: rotate(14deg); } }
+@keyframes exStretchSway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes exBreatheRing { 0%, 100% { transform: scale(0.76); opacity: 0.3; } 46% { transform: scale(1.22); opacity: 0.78; } }
+@keyframes exBreatheTorso { 0%, 100% { transform: scale(1); } 46% { transform: scale(1.045, 1.06); } }
+@keyframes exLungeDrop { 0%, 14%, 100% { transform: translateY(0); } 52%, 62% { transform: translateY(19px); } }
+@keyframes exCalfRise { 0%, 16%, 100% { transform: translateY(0); } 48%, 62% { transform: translateY(-14px); } }
+@keyframes exBridgeLift { 0%, 14%, 100% { transform: rotate(0deg) translateY(0); } 48%, 64% { transform: rotate(-16deg) translateY(-13px); } }
+@keyframes exHingeBend { 0%, 14%, 100% { transform: rotate(0deg); } 50%, 62% { transform: rotate(42deg); } }
+@keyframes exSideLeg { 0%, 14%, 100% { transform: rotate(0deg); } 50%, 62% { transform: rotate(-36deg); } }
+@keyframes exBandPull { 0%, 14%, 100% { transform: translateX(0); } 50%, 62% { transform: translateX(-18px); } }
+@keyframes exBackLift { 0%, 16%, 100% { transform: rotate(0deg); } 52%, 65% { transform: rotate(-18deg); } }
+@keyframes exPressUp { 0%, 14%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-26px); } }
+@keyframes exCurlArm { 0%, 14%, 100% { transform: rotate(0deg); } 50%, 62% { transform: rotate(-92deg); } }
+@keyframes exDeadBugA { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-48deg); } }
+@keyframes exDeadBugB { 0%, 100% { transform: rotate(-48deg); } 50% { transform: rotate(0deg); } }
+@keyframes exBirdArm { 0%, 14%, 100% { transform: rotate(0deg); } 50%, 64% { transform: rotate(-72deg); } }
+@keyframes exBirdLeg { 0%, 14%, 100% { transform: rotate(0deg); } 50%, 64% { transform: rotate(62deg); } }
+@keyframes exArrowPulse { 0%, 100% { opacity: 0.32; transform: translateY(0); } 50% { opacity: 0.95; transform: translateY(-3px); } }
+
 /* Reduced Motion */
 html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
   animation-duration: 0.001ms; animation-iteration-count: 1; transition-duration: 0.001ms; scroll-behavior: auto;
@@ -1220,24 +1337,26 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 }
 
 /* ============================================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (PHONE-FIRST POLISH)
    ============================================================================ */
 @media (max-width: 960px) {
   .sidebar { display: none; }
   .mobile-menu-btn { display: inline-flex; }
   .mobile-brand { display: inline-flex; }
-  .topbar { padding: 0 12px; gap: 6px; }
-  .topbar-start { gap: 6px; flex: 1; min-width: 0; }
+  .topbar { padding: 0 10px; gap: 5px; }
+  .topbar-start { gap: 5px; flex: 1; min-width: 0; }
   .topbar-actions { gap: 4px; }
   .topbar .btn-icon { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
-  #quickLangBtn { min-height: 34px; padding: 5px 10px; font-size: 0.78rem; gap: 5px; }
+  #quickLangBtn { min-height: 34px; padding: 5px 8px; font-size: 0.76rem; gap: 4px; }
+  #quickQrBtn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }
+  #quickQrBtn span { display: none; }
   .topbar-title { display: none; }
-  .stage-wrap { padding: 16px 14px calc(var(--bottom-nav-h) + 84px); }
+  .stage-wrap { padding: 14px 12px calc(var(--bottom-nav-h) + 84px + env(safe-area-inset-bottom)); }
   .bottom-nav { display: grid; }
   #toastHost { bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom)); }
   .fab-ck { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }
   .fab-ck span { display: none; }
-  .home-hero { grid-template-columns: 1fr; padding: 22px 18px; text-align: center; }
+  .home-hero { grid-template-columns: 1fr; padding: 20px 16px; text-align: center; }
   .home-hero .hero-checks { width: fit-content; max-width: 100%; margin-inline: auto; text-align: start; align-items: flex-start; }
   .home-hero .row { justify-content: center; }
   .home-hero .hero-art { max-width: 340px; margin: 0 auto; }
@@ -1245,24 +1364,29 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
+  input, select, textarea { font-size: 16px; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .palette-grid { grid-template-columns: 1fr; }
   .pose-card { grid-template-columns: 1fr; text-align: center; }
-  .pose-stage { margin: 0 auto; }
+  .pose-stage { margin: 0 auto; width: 204px; height: 224px; }
+  .pose-card .row { justify-content: center; }
   .mood-row { gap: 4px; }
   .mood-btn { padding: 8px 2px; font-size: 0.72rem; min-height: 74px; }
   .mood-btn svg { width: 34px; height: 34px; }
   .cups-grid { grid-template-columns: repeat(4, 1fr); }
   .advisor-strip { grid-template-columns: repeat(2, 1fr); }
   .hide-xs { display: none; }
-  .page-hero { padding: 20px 18px; }
-  .page-hero .hero-icon { width: 52px; height: 52px; }
-  .auth-card { padding: 24px 18px; }
+  .page-hero { padding: 18px 16px; }
+  .page-hero .hero-icon { width: 48px; height: 48px; }
+  .auth-card { padding: 22px 16px; }
+  .floating-qr span { display: none; }
+  .floating-qr { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  .player-fig { width: 204px; height: 214px; }
 }
 
 /* Print Style for clean PDF Export */
 @media print {
-  .sidebar, .topbar, .bottom-nav, .fab-ck, #loader, #splash, #onb, .no-print, .subtabs { display: none; }
+  .sidebar, .topbar, .bottom-nav, .fab-ck, .floating-qr, #loader, #splash, #onb, .no-print, .subtabs { display: none; }
   body { background: #fff; color: #111; }
   .card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
 }
@@ -1326,6 +1450,9 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 <!-- Auth Screen -->
 <div id="authScreen" hidden></div>
 
+<!-- Floating QR Button for Splash & Auth Screens (Laptop Display) -->
+<button type="button" class="floating-qr" id="floatingQrBtn" aria-label="QR Code"></button>
+
 <!-- Main Application Shell -->
 <div class="app-shell" id="appShell" hidden>
   <!-- Desktop Sidebar -->
@@ -1362,6 +1489,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       </div>
       <div class="topbar-actions">
         <button type="button" class="btn-primary fab-ck" id="fabCheckin" hidden></button>
+        <button type="button" class="btn-sm" id="quickQrBtn" aria-label="QR Code"></button>
         <button type="button" class="btn-sm" id="quickLangBtn" aria-label="Language"></button>
         <button type="button" class="btn-icon btn-ghost" id="quickMusicBtn" aria-label="Music"></button>
         <button type="button" class="btn-icon btn-ghost" id="quickThemeBtn" aria-label="Dark Mode"></button>
@@ -1393,11 +1521,12 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 </aside>
 
 <!-- Mobile Bottom Navigation -->
-<nav class="bottom-nav" id="bottomNav" aria-label="Bottom navigation"></nav>
+<nav class="bottom-nav" id="bottomNav" hidden aria-label="Bottom navigation"></nav>
 
 <!-- Modals -->
 <div id="checkinModal" class="modal-backdrop" hidden role="dialog" aria-modal="true"></div>
 <div id="playerModal" class="player-modal" hidden role="dialog" aria-modal="true"></div>
+<div id="qrModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="QR Code"></div>
 
 <!-- Toast Notifications -->
 <div id="toastHost" aria-live="polite"></div>
@@ -1455,7 +1584,13 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
     flag: '<path d="M5 21V4M5 4h11l-2.5 4.5L16 13H5"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    qrcode: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z"/>',
+    navigation: '<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+    hospital: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/>',
+    maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/>'
   };
 
   function ico(name, cls = '') {
@@ -1748,6 +1883,422 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         <circle cx="${hx + 6 + (pose === 'wall' || pose === 'chair' ? 4 : 0)}" cy="${hy + 3}" r="2.2" fill="${sk.blush}" opacity="0.35"/>
       </g>
     </svg>`;
+  }
+
+  /* Animated Biomechanical Exercise Motion Engine (17 Clear Looping Movement Demos) */
+  function exerciseMotionSVG(type) {
+    const sk = SKINS.olive;
+    const hj = uid('mh'), tun = uid('mt'), pant = uid('mp');
+    const defs = `<defs>
+      <linearGradient id="${hj}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3E2E63"/><stop offset="100%" stop-color="#22183A"/></linearGradient>
+      <linearGradient id="${tun}" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0%" style="stop-color:var(--primary)"/><stop offset="100%" style="stop-color:var(--secondary)"/></linearGradient>
+      <linearGradient id="${pant}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A3152"/><stop offset="100%" stop-color="#241E36"/></linearGradient>
+    </defs>`;
+    const head = (x, y, faceDx = 0) => `
+      <path d="M${x} ${y - 16}C${x - 13} ${y - 16} ${x - 15} ${y - 1} ${x - 14} ${y + 10}C${x - 14} ${y + 18} ${x - 9} ${y + 22} ${x} ${y + 22}C${x + 9} ${y + 22} ${x + 14} ${y + 18} ${x + 14} ${y + 10}C${x + 15} ${y - 1} ${x + 13} ${y - 16} ${x} ${y - 16}Z" fill="url(#${hj})"/>
+      <ellipse cx="${x + faceDx}" cy="${y + 1}" rx="8.5" ry="10" fill="${sk.base}"/>
+      <path d="M${x - 3 + faceDx} ${y - 1}q1.5-1.5 3 0M${x + 1.5 + faceDx} ${y - 1}q1.5-1.5 3 0" fill="none" stroke="#24161A" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M${x - 2 + faceDx} ${y + 4.5}q2.5 2.4 5 0" fill="none" stroke="${sk.lip}" stroke-width="1.3" stroke-linecap="round"/>`;
+    const mat = `<ellipse cx="100" cy="176" rx="68" ry="8" fill="var(--primary)" opacity="0.16"/>`;
+    const arrow = (d) => `<path d="${d}" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="animation:exArrowPulse 1.6s ease-in-out infinite"/>`;
+
+    let body = '';
+    switch (type) {
+      case 'march':
+      case 'walk':
+        body = `${mat}
+          ${arrow('M64 134V116M59 121L64 115L69 121')}${arrow('M136 134V116M131 121L136 115L141 121')}
+          <g style="transform-origin:88px 104px;animation:exMarchL 1.3s ease-in-out infinite">
+            <path d="M90 104L78 134L80 166" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="83" cy="168" rx="9" ry="4.5" fill="#fff" stroke="#2D2640" stroke-width="1.3"/>
+          </g>
+          <g style="transform-origin:110px 104px;animation:exMarchR 1.3s ease-in-out infinite">
+            <path d="M110 104L122 134L120 166" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="123" cy="168" rx="9" ry="4.5" fill="#fff" stroke="#2D2640" stroke-width="1.3"/>
+          </g>
+          <g style="transform-origin:84px 66px;animation:exArmSwingL 1.3s ease-in-out infinite">
+            <path d="M84 66L66 86L72 104" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="72" cy="105" r="4.2" fill="${sk.base}"/>
+          </g>
+          <path d="M100 58C87 60 83 78 82 106H118C117 78 113 60 100 58Z" fill="url(#${tun})"/>
+          <g style="transform-origin:116px 66px;animation:exArmSwingR 1.3s ease-in-out infinite">
+            <path d="M116 66L134 84L128 102" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="128" cy="103" r="4.2" fill="${sk.base}"/>
+          </g>
+          ${head(100, 38)}`;
+        break;
+
+      case 'sh':
+        body = `${mat}
+          <circle cx="62" cy="60" r="14" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-dasharray="5 4" opacity="0.72"/>
+          <circle cx="138" cy="60" r="14" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-dasharray="5 4" opacity="0.72"/>
+          <path d="M90 106L87 168M110 106L113 168" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="87" cy="170" rx="8" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <ellipse cx="113" cy="170" rx="8" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <path d="M100 58C86 60 82 78 81 108H119C118 78 114 60 100 58Z" fill="url(#${tun})"/>
+          <g style="animation:exShRoll 2s linear infinite">
+            <path d="M84 66L60 76L66 56" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M116 66L140 76L134 56" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="66" cy="55" r="4.2" fill="${sk.base}"/><circle cx="134" cy="55" r="4.2" fill="${sk.base}"/>
+          </g>
+          ${head(100, 38)}`;
+        break;
+
+      case 'chair':
+      case 'squat':
+        body = `${mat}
+          ${type === 'chair' ? '<path d="M46 78V172M46 124H90V172" fill="none" stroke="#9D7B5F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' : ''}
+          ${arrow('M150 74V112M145 106L150 113L155 106M145 80L150 73L155 80')}
+          <path d="M106 168L104 128" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="111" cy="170" rx="10" ry="4.5" fill="#fff" stroke="#2D2640" stroke-width="1.3"/>
+          <g style="animation:exSquatBody 2.6s ease-in-out infinite">
+            <path d="M98 102L106 130" fill="none" stroke="url(#${pant})" stroke-width="12.5" stroke-linecap="round"/>
+            <path d="M96 56C85 59 82 78 84 104H112C111 78 107 59 96 56Z" fill="url(#${tun})"/>
+            <g style="transform-origin:102px 68px;animation:exSquatArms 2.6s ease-in-out infinite">
+              <path d="M102 68L136 86" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round"/>
+              <circle cx="138" cy="87" r="4.2" fill="${sk.base}"/>
+            </g>
+            ${head(98, 38, 3)}
+          </g>`;
+        break;
+
+      case 'lunge':
+        body = `${mat}
+          ${arrow('M152 78V114M147 108L152 115L157 108')}
+          <g style="animation:exLungeDrop 2.4s ease-in-out infinite">
+            <path d="M94 104L64 134L54 164" fill="none" stroke="url(#${pant})" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M106 104L130 128L128 164" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="52" cy="166" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+            <ellipse cx="133" cy="166" rx="9" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+            <path d="M100 54C88 57 85 76 86 104H114C113 76 110 57 100 54Z" fill="url(#${tun})"/>
+            <path d="M92 66L78 86L92 94M108 66L122 86L108 94" fill="none" stroke="url(#${tun})" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+            ${head(100, 36, 3)}
+          </g>`;
+        break;
+
+      case 'calf':
+        body = `${mat}
+          ${arrow('M146 154V120M141 126L146 119L151 126')}
+          <g style="animation:exCalfRise 2.1s ease-in-out infinite">
+            <path d="M92 104L90 162M108 104L110 162" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+            <path d="M84 166L96 162M104 162L116 166" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M100 56C87 58 83 78 82 106H118C117 78 113 58 100 56Z" fill="url(#${tun})"/>
+            <path d="M84 66L72 96M116 66L128 96" fill="none" stroke="url(#${tun})" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="72" cy="98" r="4" fill="${sk.base}"/><circle cx="128" cy="98" r="4" fill="${sk.base}"/>
+            ${head(100, 38)}
+          </g>`;
+        break;
+
+      case 'bridge':
+        body = `<rect x="26" y="152" width="148" height="10" rx="5" fill="var(--primary)" opacity="0.22"/>
+          ${arrow('M102 104V76M97 82L102 75L107 82')}
+          <ellipse cx="146" cy="148" rx="9" ry="4.5" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <g style="transform-origin:56px 144px;animation:exBridgeLift 2.6s ease-in-out infinite">
+            <path d="M62 142L104 134L134 114L144 146" fill="none" stroke="url(#${pant})" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 144L104 134" fill="none" stroke="url(#${tun})" stroke-width="18" stroke-linecap="round"/>
+            <path d="M64 146L96 150" fill="none" stroke="url(#${tun})" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          ${head(44, 134, 4)}`;
+        break;
+
+      case 'hinge':
+        body = `${mat}
+          ${arrow('M58 100H38M44 95L37 100L44 105')}
+          <path d="M98 106L96 168" fill="none" stroke="url(#${pant})" stroke-width="13" stroke-linecap="round"/>
+          <ellipse cx="102" cy="170" rx="10" ry="4.5" fill="#fff" stroke="#2D2640" stroke-width="1.3"/>
+          <g style="transform-origin:98px 104px;animation:exHingeBend 2.6s ease-in-out infinite">
+            <path d="M98 56C88 58 85 78 86 105H110C111 78 108 58 98 56Z" fill="url(#${tun})"/>
+            <path d="M100 68L108 106" fill="none" stroke="url(#${tun})" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="108" cy="108" r="4.2" fill="${sk.base}"/>
+            ${head(98, 38, 3)}
+          </g>`;
+        break;
+
+      case 'sideleg':
+        body = `${mat}
+          ${arrow('M138 118Q152 128 152 146M147 120L137 117L140 127')}
+          <path d="M92 104L90 168" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="90" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <g style="transform-origin:108px 104px;animation:exSideLeg 2.4s ease-in-out infinite">
+            <path d="M108 104L114 166" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="116" cy="168" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          </g>
+          <path d="M100 56C87 58 83 78 82 106H118C117 78 113 58 100 56Z" fill="url(#${tun})"/>
+          <path d="M84 68L68 88L84 96M116 68L130 88L116 96" fill="none" stroke="url(#${tun})" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${head(100, 38)}`;
+        break;
+
+      case 'row':
+        body = `${mat}
+          <rect x="158" y="42" width="12" height="128" rx="4" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          ${arrow('M132 70H108M114 65L107 70L114 75')}
+          <path d="M74 106L70 168M88 106L94 168" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="74" cy="170" rx="9" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <ellipse cx="98" cy="170" rx="9" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <path d="M82 56C72 58 68 78 68 106H96C96 78 92 58 82 56Z" fill="url(#${tun})"/>
+          <line x1="158" y1="88" x2="112" y2="88" stroke="var(--secondary)" stroke-width="3.5" stroke-dasharray="4 3"/>
+          <g style="animation:exBandPull 2.2s ease-in-out infinite">
+            <path d="M88 70L106 88L128 88" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="130" cy="88" r="4.5" fill="${sk.base}"/>
+          </g>
+          ${head(82, 38, 3)}`;
+        break;
+
+      case 'backext':
+        body = `<rect x="26" y="150" width="148" height="10" rx="5" fill="var(--primary)" opacity="0.22"/>
+          ${arrow('M146 112V86M141 92L146 85L151 92')}
+          <path d="M40 144L102 142" fill="none" stroke="url(#${pant})" stroke-width="13" stroke-linecap="round"/>
+          <g style="transform-origin:100px 142px;animation:exBackLift 2.6s ease-in-out infinite">
+            <path d="M100 142L142 136" fill="none" stroke="url(#${tun})" stroke-width="17" stroke-linecap="round"/>
+            <path d="M134 136L114 146" fill="none" stroke="url(#${tun})" stroke-width="8" stroke-linecap="round"/>
+            ${head(154, 128, 3)}
+          </g>`;
+        break;
+
+      case 'wall':
+      case 'pushup':
+        body = `${mat}
+          <rect x="148" y="24" width="18" height="148" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          ${arrow('M124 44H142M136 39L143 44L136 49')}
+          <g style="transform-origin:66px 166px;animation:exWallPush 2.4s ease-in-out infinite">
+            <path d="M90 104L66 164M100 104L78 166" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="68" cy="168" rx="9" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+            <path d="M96 58C86 62 84 82 86 106H110C112 82 108 62 96 58Z" fill="url(#${tun})"/>
+            <path d="M104 70L144 68" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round"/>
+            <circle cx="145" cy="68" r="4.5" fill="${sk.base}"/>
+            ${head(100, 39, 4)}
+          </g>`;
+        break;
+
+      case 'press':
+        body = `${mat}
+          ${arrow('M54 64V34M49 40L54 33L59 40')}${arrow('M146 64V34M141 40L146 33L151 40')}
+          <path d="M90 106L87 168M110 106L113 168" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="87" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <ellipse cx="113" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <path d="M100 58C87 60 83 78 82 108H118C117 78 113 60 100 58Z" fill="url(#${tun})"/>
+          <g style="animation:exPressUp 2.3s ease-in-out infinite">
+            <path d="M84 68L68 62L68 46M116 68L132 62L132 46" fill="none" stroke="url(#${tun})" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="61" y="40" width="14" height="6" rx="3" fill="var(--secondary)"/>
+            <rect x="125" y="40" width="14" height="6" rx="3" fill="var(--secondary)"/>
+          </g>
+          ${head(100, 38)}`;
+        break;
+
+      case 'curl':
+        body = `${mat}
+          ${arrow('M142 98Q146 76 134 66M142 66L133 65L136 74')}
+          <path d="M90 106L87 168M110 106L113 168" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="87" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <ellipse cx="113" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <path d="M100 58C87 60 83 78 82 108H118C117 78 113 60 100 58Z" fill="url(#${tun})"/>
+          <path d="M84 68L78 96M116 68L122 96" fill="none" stroke="url(#${tun})" stroke-width="9.5" stroke-linecap="round"/>
+          <g style="transform-origin:78px 96px;animation:exCurlArm 2.2s ease-in-out infinite">
+            <path d="M78 96L76 122" fill="none" stroke="url(#${tun})" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="76" cy="124" r="5" fill="var(--secondary)"/>
+          </g>
+          <g style="transform-origin:122px 96px;animation:exCurlArm 2.2s ease-in-out infinite">
+            <path d="M122 96L124 122" fill="none" stroke="url(#${tun})" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="124" cy="124" r="5" fill="var(--secondary)"/>
+          </g>
+          ${head(100, 38)}`;
+        break;
+
+      case 'deadbug':
+        body = `<rect x="26" y="150" width="148" height="10" rx="5" fill="var(--primary)" opacity="0.22"/>
+          <path d="M62 142H118" fill="none" stroke="url(#${tun})" stroke-width="18" stroke-linecap="round"/>
+          <g style="transform-origin:76px 136px;animation:exDeadBugA 2.4s ease-in-out infinite">
+            <path d="M76 136L74 96" fill="none" stroke="url(#${tun})" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="74" cy="94" r="4" fill="${sk.base}"/>
+          </g>
+          <g style="transform-origin:118px 140px;animation:exDeadBugB 2.4s ease-in-out infinite">
+            <path d="M118 140L122 104L148 104" fill="none" stroke="url(#${pant})" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          ${head(46, 134, 4)}`;
+        break;
+
+      case 'birddog':
+        body = `<rect x="26" y="154" width="148" height="9" rx="4.5" fill="var(--primary)" opacity="0.22"/>
+          <path d="M74 114L72 152M126 114L126 152" fill="none" stroke="url(#${pant})" stroke-width="10.5" stroke-linecap="round"/>
+          <path d="M74 108H128" fill="none" stroke="url(#${tun})" stroke-width="18" stroke-linecap="round"/>
+          <g style="transform-origin:126px 108px;animation:exBirdArm 2.6s ease-in-out infinite">
+            <path d="M126 108L126 146" fill="none" stroke="url(#${tun})" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="126" cy="148" r="4" fill="${sk.base}"/>
+          </g>
+          <g style="transform-origin:74px 110px;animation:exBirdLeg 2.6s ease-in-out infinite">
+            <path d="M74 110L74 150" fill="none" stroke="url(#${pant})" stroke-width="11" stroke-linecap="round"/>
+          </g>
+          ${head(144, 98, 3)}`;
+        break;
+
+      case 'stretch':
+        body = `${mat}
+          ${arrow('M64 36Q100 18 136 36')}
+          <path d="M90 108L86 168M110 108L114 168" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="86" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <ellipse cx="114" cy="170" rx="8.5" ry="4.2" fill="#fff" stroke="#2D2640" stroke-width="1.2"/>
+          <g style="transform-origin:100px 106px;animation:exStretchSway 3.2s ease-in-out infinite">
+            <path d="M100 58C87 60 83 78 82 108H118C117 78 113 60 100 58Z" fill="url(#${tun})"/>
+            <path d="M86 64L74 26M114 64L126 26" fill="none" stroke="url(#${tun})" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="74" cy="24" r="4" fill="${sk.base}"/><circle cx="126" cy="24" r="4" fill="${sk.base}"/>
+            ${head(100, 38)}
+          </g>`;
+        break;
+
+      case 'calm':
+      case 'kegel':
+      default:
+        body = `<rect x="34" y="152" width="132" height="10" rx="5" fill="var(--primary)" opacity="0.22"/>
+          <circle cx="100" cy="100" r="44" fill="none" stroke="var(--primary)" stroke-width="2.5" style="transform-origin:100px 100px;animation:exBreatheRing 4s ease-in-out infinite"/>
+          <circle cx="100" cy="100" r="60" fill="none" stroke="var(--secondary)" stroke-width="1.8" style="transform-origin:100px 100px;animation:exBreatheRing 4s ease-in-out infinite 0.5s"/>
+          <path d="M88 128L56 144L94 150M112 128L144 144L106 150" fill="none" stroke="url(#${pant})" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          <g style="transform-origin:100px 118px;animation:exBreatheTorso 4s ease-in-out infinite">
+            <path d="M100 72C86 74 82 94 82 126H118C118 94 114 74 100 72Z" fill="url(#${tun})"/>
+            <path d="M85 84L68 114L84 122M115 84L132 114L116 122" fill="none" stroke="url(#${tun})" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            ${head(100, 52)}
+          </g>`;
+        break;
+    }
+
+    return `<svg class="ex-anim" viewBox="0 0 200 190" aria-hidden="true">${defs}${body}</svg>`;
+  }
+
+  /* Pure-JS ISO/IEC 18004 QR Code SVG Generator (Offline, ECC Level M, Versions 1–8) */
+  const QR_VER = [
+    null,
+    { sz: 21, dc: 16, ec: 10, blk: [1, 16], al: [] },
+    { sz: 25, dc: 28, ec: 16, blk: [1, 28], al: [6, 18] },
+    { sz: 29, dc: 44, ec: 26, blk: [1, 44], al: [6, 22] },
+    { sz: 33, dc: 64, ec: 18, blk: [2, 32], al: [6, 26] },
+    { sz: 37, dc: 86, ec: 24, blk: [2, 43], al: [6, 30] },
+    { sz: 41, dc: 108, ec: 16, blk: [4, 27], al: [6, 34] },
+    { sz: 45, dc: 124, ec: 18, blk: [4, 31], al: [6, 22, 38] },
+    { sz: 49, dc: 154, ec: 22, blk: [2, 38, 2, 39], al: [6, 24, 42] }
+  ];
+  const _qrExp = new Uint8Array(512), _qrLog = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { _qrExp[i] = x; _qrLog[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) _qrExp[i] = _qrExp[i - 255];
+  function _qrMul(a, b) { return (a && b) ? _qrExp[_qrLog[a] + _qrLog[b]] : 0; }
+  function _qrRsRem(data, deg) {
+    let gen = [1];
+    for (let i = 0; i < deg; i++) {
+      const nx = new Array(gen.length + 1).fill(0);
+      for (let j = 0; j < gen.length; j++) { nx[j] ^= gen[j]; nx[j + 1] ^= _qrMul(gen[j], _qrExp[i]); }
+      gen = nx;
+    }
+    const res = data.concat(new Array(deg).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const f = res[i];
+      if (f) for (let j = 0; j < gen.length; j++) res[i + j] ^= _qrMul(gen[j], f);
+    }
+    return res.slice(data.length);
+  }
+  function makeQrSVG(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    while (ver < QR_VER.length - 1 && bytes.length + 2 > QR_VER[ver].dc) ver++;
+    const spec = QR_VER[ver], n = spec.sz;
+    const bits = [];
+    const pushB = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushB(4, 4); pushB(bytes.length, 8);
+    bytes.forEach((b) => pushB(b, 8));
+    for (let i = 0; i < 4 && bits.length < spec.dc * 8; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const dc = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; dc.push(b);
+    }
+    for (let i = 0; dc.length < spec.dc; i++) dc.push(i & 1 ? 0x11 : 0xec);
+    const dB = [], eB = []; let off = 0;
+    for (let g = 0; g < spec.blk.length; g += 2) {
+      for (let k = 0; k < spec.blk[g]; k++) {
+        const s = dc.slice(off, off + spec.blk[g + 1]); off += spec.blk[g + 1];
+        dB.push(s); eB.push(_qrRsRem(s, spec.ec));
+      }
+    }
+    const cw = [], maxD = Math.max(...dB.map((b) => b.length));
+    for (let i = 0; i < maxD; i++) dB.forEach((b) => { if (i < b.length) cw.push(b[i]); });
+    for (let i = 0; i < spec.ec; i++) eB.forEach((b) => cw.push(b[i]));
+    const mat = Array.from({ length: n }, () => new Int8Array(n));
+    const fn = Array.from({ length: n }, () => new Uint8Array(n));
+    const setFn = (r, c, dark) => { if (r >= 0 && r < n && c >= 0 && c < n) { mat[r][c] = dark ? 1 : -1; fn[r][c] = 1; } };
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inB = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        setFn(r0 + r, c0 + c, inB && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)));
+      }
+    };
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    for (const r of spec.al) for (const c of spec.al) {
+      if (fn[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc2 = -2; dc2 <= 2; dc2++) setFn(r + dr, c + dc2, Math.max(Math.abs(dr), Math.abs(dc2)) !== 1);
+    }
+    for (let i = 8; i < n - 8; i++) { setFn(6, i, (i & 1) === 0); setFn(i, 6, (i & 1) === 0); }
+    setFn(4 * ver + 9, 8, true);
+    for (let i = 0; i < 9; i++) { if (!fn[8][i]) fn[8][i] = 1; if (!fn[i][8]) fn[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { fn[8][n - 1 - i] = 1; fn[n - 1 - i][8] = 1; }
+    if (ver >= 7) {
+      let rem = ver << 12;
+      for (let i = 17; i >= 12; i--) if ((rem >> i) & 1) rem ^= (0x1f25 << (i - 12));
+      const vc = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const bit = (vc >> i) & 1, a = Math.floor(i / 3), b = n - 11 + (i % 3);
+        setFn(a, b, bit); setFn(b, a, bit);
+      }
+    }
+    const allBits = [];
+    cw.forEach((byte) => { for (let i = 7; i >= 0; i--) allBits.push((byte >> i) & 1); });
+    let bi = 0, up = true;
+    for (let col = n - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let k = 0; k < n; k++) {
+        const r = up ? n - 1 - k : k;
+        for (const c of [col, col - 1]) {
+          if (!fn[r][c]) mat[r][c] = (bi < allBits.length ? allBits[bi++] : 0) ? 1 : -1;
+        }
+      }
+      up = !up;
+    }
+    const masks = [
+      (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+      (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+      (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+    ];
+    let bestM = null, bestPen = Infinity;
+    for (let mk = 0; mk < 8; mk++) {
+      const m = mat.map((row, r) => row.map((v, c) => fn[r][c] ? v : (masks[mk](r, c) ? -v : v)));
+      let rem = mk << 10;
+      for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+      const fmt = ((mk << 10) | rem) ^ 0x5412;
+      const bit = (i) => ((fmt >> i) & 1) ? 1 : -1;
+      for (let i = 0; i <= 5; i++) m[8][i] = bit(14 - i);
+      m[8][7] = bit(8); m[8][8] = bit(7); m[7][8] = bit(6);
+      for (let i = 0; i <= 5; i++) m[5 - i][8] = bit(5 - i);
+      for (let i = 0; i < 8; i++) m[8][n - 1 - i] = bit(i);
+      for (let i = 0; i < 7; i++) m[n - 1 - i][8] = bit(14 - i);
+      let pen = 0, dark = 0;
+      for (let r = 0; r < n; r++) {
+        let rR = 1, rC = 1;
+        for (let c = 0; c < n; c++) {
+          if (m[r][c] === 1) dark++;
+          if (c > 0) { if (m[r][c] === m[r][c - 1]) rR++; else { if (rR >= 5) pen += rR - 2; rR = 1; } }
+          if (c > 0) { if (m[c][r] === m[c - 1][r]) rC++; else { if (rC >= 5) pen += rC - 2; rC = 1; } }
+          if (r < n - 1 && c < n - 1 && m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) pen += 3;
+        }
+        if (rR >= 5) pen += rR - 2;
+        if (rC >= 5) pen += rC - 2;
+      }
+      pen += Math.floor(Math.abs((dark * 100) / (n * n) - 50) / 5) * 10;
+      if (pen < bestPen) { bestPen = pen; bestM = m; }
+    }
+    const q = 3, full = n + q * 2;
+    let rects = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (bestM[r][c] === 1) rects += `M${c + q} ${r + q}h1v1h-1z`;
+    }
+    return `<svg viewBox="0 0 ${full} ${full}" role="img" aria-label="QR Code for ${esc(text)}"><rect width="${full}" height="${full}" fill="#FFFFFF"/><path d="${rects}" fill="#14111D"/></svg>`;
   }
 
   /* Expressive Animated Mood Faces */
@@ -2076,7 +2627,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       omaniMoms: 'أمهات عُمانيات تحرّكن رغم الانشغال', arabHeroes: 'ملهمات عربيات',
       // Explore Page
       exploreTitle: 'اكتشفي عُمان', exploreSub: 'الطقس ونصيحة التمرين، دليل مسقط، وفعاليات 2027',
-      tabWeather: 'الطقس ورياضتي', tabGuide: 'دليل مسقط', tabEvents: 'فعاليات 2027',
+      tabWeather: 'الطقس ورياضتي', tabClinics: 'أقرب عيادة', tabGuide: 'دليل مسقط', tabEvents: 'فعاليات 2027',
+      qrBtn: 'الجوال QR', qrTitle: 'افتحي نبض على جوالكِ', qrSub: 'وجّهي كاميرا الهاتف إلى الرمز للدخول فوراً',
+      qrKiosk: 'تكبير للعرض', qrNormal: 'حجم عادي',
+      clinicsTitle: 'أقرب عيادة ومستشفى لكِ', clinicsSub: 'حدّدي موقعكِ لعرض الأقرب فوراً أو افتحي خرائط جوجل',
+      useGpsBtn: 'استخدمي موقعي الآن (GPS)', gpsLocating: 'جاري تحديد موقعكِ…', gpsActive: 'مرتّبة حسب موقعكِ الحالي',
+      gpsDenied: 'تعذّر الوصول للموقع — اختاري منطقتكِ أدناه أو افتحي الخرائط', liveMapsClinic: 'أقرب عيادة على خرائط جوجل',
+      nearestBadge: 'الأقرب إليكِ', callNow: 'اتصال', directions: 'الاتجاهات', emgBanner: 'حالة طارئة؟ اتصلي بطوارئ عُمان 9999 فوراً',
+      filterAll: 'الكل', filterWomen: 'صحة المرأة', filterPhysio: 'علاج طبيعي', filter247: 'طوارئ 24/7',
+      viewAnim: 'حركة متحركة', viewPhoto: 'صورة', howToDo: 'طريقة الأداء خطوة بخطوة', practiceBtn: 'تدرّبي الآن',
       govLbl: 'المحافظة', areaLbl: 'المنطقة', howWeather: 'كيف الجو عندكِ الآن؟',
       nearestWalk: 'أقرب ممشى على الخريطة', nearestGym: 'أقرب نادٍ نسائي', trainHome: 'أو تمرّني في البيت',
       seasonEst: 'تقدير موسمي تقريبي وليس قياساً لحظياً.', manualEst: 'بحسب اختياركِ لهذا اليوم.',
@@ -2235,7 +2794,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       famWeek: 'This week\'s family activities', markDone: 'Done', markAct: 'Mark Done',
       omaniMoms: 'Omani Mothers Moving Despite Busy Lives', arabHeroes: 'Inspiring Arab Women',
       exploreTitle: 'Explore Oman', exploreSub: 'Weather tips, Muscat directory, and 2027 events',
-      tabWeather: 'Weather & Activity', tabGuide: 'Muscat Directory', tabEvents: '2027 Events',
+      tabWeather: 'Weather & Activity', tabClinics: 'Nearest Clinics', tabGuide: 'Muscat Directory', tabEvents: '2027 Events',
+      qrBtn: 'Phone QR', qrTitle: 'Open Nabd on Your Phone', qrSub: 'Point your phone camera at this code to join right away',
+      qrKiosk: 'Large Screen View', qrNormal: 'Normal Size',
+      clinicsTitle: 'Nearest Clinics & Hospitals', clinicsSub: 'Use GPS to sort by distance or open live clinics on Google Maps',
+      useGpsBtn: 'Use My Location (GPS)', gpsLocating: 'Locating you…', gpsActive: 'Sorted from your live GPS location',
+      gpsDenied: 'Location unavailable — choose an area below or open Google Maps', liveMapsClinic: 'Live Nearest Clinics on Maps',
+      nearestBadge: 'Nearest', callNow: 'Call', directions: 'Directions', emgBanner: 'Emergency? Call Oman 9999 immediately',
+      filterAll: 'All', filterWomen: 'Women\'s Health', filterPhysio: 'Physiotherapy', filter247: '24/7 Emergency',
+      viewAnim: 'Animation', viewPhoto: 'Illustration', howToDo: 'How to do it', practiceBtn: 'Practice Demo',
       govLbl: 'Governorate', areaLbl: 'Area', howWeather: 'How is the weather right now?',
       nearestWalk: 'Nearest walkway on Maps', nearestGym: 'Nearest ladies gym', trainHome: 'Or work out indoors',
       seasonEst: 'Seasonal estimate — not a live measurement.', manualEst: 'Based on your selection today.',
@@ -2390,7 +2957,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       famWeek: 'Shughuli za familia wiki hii', markDone: 'Imekamilika', markAct: 'Weka Tayari',
       omaniMoms: 'Akina Mama wa Oman Wanaojishughulisha', arabHeroes: 'Wanawake Wengine Wanaohamasisha',
       exploreTitle: 'Gundua Oman', exploreSub: 'Hali ya hewa, mwongozo wa Muscat, na matukio ya 2027',
-      tabWeather: 'Hali ya Hewa', tabGuide: 'Mwongozo Muscat', tabEvents: 'Matukio 2027',
+      tabWeather: 'Hali ya Hewa', tabClinics: 'Kliniki za Karibu', tabGuide: 'Mwongozo Muscat', tabEvents: 'Matukio 2027',
+      qrBtn: 'Simu QR', qrTitle: 'Fungua Nabd Kwenye Simu', qrSub: 'Elekeza kamera ya simu kwenye msimbo huu kuingia mara moja',
+      qrKiosk: 'Ukubwa wa Skrini', qrNormal: 'Ukubwa wa Kawaida',
+      clinicsTitle: 'Kliniki na Hospitali za Karibu', clinicsSub: 'Tumia GPS kuona zilizo karibu au fungua Google Maps',
+      useGpsBtn: 'Tumia Mahali Pangu (GPS)', gpsLocating: 'Inatafuta mahali pako…', gpsActive: 'Imepangwa kutoka GPS yako',
+      gpsDenied: 'GPS haikupatikana — chagua eneo chini au fungua Ramani', liveMapsClinic: 'Kliniki za Karibu (Maps)',
+      nearestBadge: 'Karibu Zaidi', callNow: 'Piga Simu', directions: 'Maelekezo', emgBanner: 'Dharura? Piga 9999 Oman mara moja',
+      filterAll: 'Zote', filterWomen: 'Afya ya Wanawake', filterPhysio: 'Tiba ya Viungo', filter247: 'Dharura 24/7',
+      viewAnim: 'Uhuishaji', viewPhoto: 'Picha', howToDo: 'Jinsi ya kufanya', practiceBtn: 'Fanya Mazoezi',
       govLbl: 'Mkoa', areaLbl: 'Eneo', howWeather: 'Hali ya hewa ikoje sasa?',
       nearestWalk: 'Njia ya kutembea karibu', nearestGym: 'Gym ya wanawake karibu', trainHome: 'Au fanya mazoezi nyumbani',
       seasonEst: 'Makadirio ya msimu — si kipimo cha papo hapo.', manualEst: 'Kulingana na chaguo lako la leo.',
@@ -2545,7 +3120,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       famWeek: 'Activités familiales de la semaine', markDone: 'Fait', markAct: 'Valider',
       omaniMoms: 'Mères omanaises inspirantes', arabHeroes: 'Femmes arabes inspirantes',
       exploreTitle: 'Explorer Oman', exploreSub: 'Météo, guide de Mascate et calendrier 2027',
-      tabWeather: 'Météo & sport', tabGuide: 'Guide Mascate', tabEvents: 'Événements 2027',
+      tabWeather: 'Météo & sport', tabClinics: 'Cliniques proches', tabGuide: 'Guide Mascate', tabEvents: 'Événements 2027',
+      qrBtn: 'Mobile QR', qrTitle: 'Ouvrir Nabd sur téléphone', qrSub: 'Scannez ce code avec votre téléphone pour ouvrir le site',
+      qrKiosk: 'Mode grand écran', qrNormal: 'Taille normale',
+      clinicsTitle: 'Cliniques & hôpitaux proches', clinicsSub: 'Utilisez le GPS pour trier ou ouvrez Google Maps',
+      useGpsBtn: 'Ma position (GPS)', gpsLocating: 'Localisation…', gpsActive: 'Trié selon votre position GPS',
+      gpsDenied: 'GPS indisponible — choisissez une zone ou ouvrez Maps', liveMapsClinic: 'Cliniques autour de moi (Maps)',
+      nearestBadge: 'La plus proche', callNow: 'Appeler', directions: 'Itinéraire', emgBanner: 'Urgence ? Appelez le 9999 (Oman)',
+      filterAll: 'Toutes', filterWomen: 'Santé femmes', filterPhysio: 'Kinésithérapie', filter247: 'Urgences 24/7',
+      viewAnim: 'Animation', viewPhoto: 'Illustration', howToDo: 'Comment faire', practiceBtn: 'Pratiquer',
       govLbl: 'Gouvernorat', areaLbl: 'Quartier', howWeather: 'Quel temps fait-il ?',
       nearestWalk: 'Promenade la plus proche', nearestGym: 'Salle femmes proche', trainHome: 'Ou s\'entraîner chez soi',
       seasonEst: 'Estimation saisonnière indicative.', manualEst: 'Basé sur votre sélection.',
@@ -2700,7 +3283,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       famWeek: 'Familienaktionen diese Woche', markDone: 'Erledigt', markAct: 'Abhaken',
       omaniMoms: 'Omanische Mütter in Bewegung', arabHeroes: 'Inspirierende Frauen',
       exploreTitle: 'Oman entdecken', exploreSub: 'Wettertipps, Maskat-Guide und Events 2027',
-      tabWeather: 'Wetter & Sport', tabGuide: 'Maskat-Guide', tabEvents: 'Events 2027',
+      tabWeather: 'Wetter & Sport', tabClinics: 'Nächste Kliniken', tabGuide: 'Maskat-Guide', tabEvents: 'Events 2027',
+      qrBtn: 'Handy-QR', qrTitle: 'Nabd am Handy öffnen', qrSub: 'Halte die Handykamera auf den Code, um direkt zu öffnen',
+      qrKiosk: 'Großansicht', qrNormal: 'Normale Größe',
+      clinicsTitle: 'Nächste Kliniken & Krankenhäuser', clinicsSub: 'GPS aktivieren oder nächste Kliniken auf Google Maps öffnen',
+      useGpsBtn: 'Meinen Standort (GPS)', gpsLocating: 'Standort wird ermittelt…', gpsActive: 'Nach deinem GPS-Standort sortiert',
+      gpsDenied: 'GPS nicht verfügbar — wähle eine Region oder öffne Maps', liveMapsClinic: 'Kliniken in der Nähe (Maps)',
+      nearestBadge: 'Am nächsten', callNow: 'Anrufen', directions: 'Route', emgBanner: 'Notfall? Sofort 9999 (Oman) anrufen',
+      filterAll: 'Alle', filterWomen: 'Frauengesundheit', filterPhysio: 'Physiotherapie', filter247: 'Notaufnahme 24/7',
+      viewAnim: 'Animation', viewPhoto: 'Bild', howToDo: 'So geht\'s', practiceBtn: 'Jetzt üben',
       govLbl: 'Gouvernement', areaLbl: 'Stadtteil', howWeather: 'Wie ist das Wetter gerade?',
       nearestWalk: 'Nächster Spazierweg', nearestGym: 'Nächstes Frauenstudio', trainHome: 'Oder drinnen trainieren',
       seasonEst: 'Saisonale Schätzung, kein Live-Wert.', manualEst: 'Basierend auf deiner Auswahl.',
@@ -2836,59 +3427,147 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   ];
 
   const MOVES = [
-    { id: 'march', name: L5('مشي في المكان', 'March in Place', 'Tembea Mahali Pamoja', 'Marche sur place', 'Auf der Stelle gehen'), desc: L5('ارفعي ركبتيكِ بهدوء وحرّكي ذراعيكِ بتناغم.', 'Lift knees gently and swing arms smoothly.', 'Inua magoti polepole na zungusha mikono kwa utulivu.', 'Levez doucement les genoux en balançant les bras.', 'Knie sanft anheben und Arme locker mitschwingen.'), rep: L5('دقيقتان', '2 min', 'Dakika 2', '2 min', '2 Min') },
-    { id: 'sh',    name: L5('دوائر الكتفين', 'Shoulder Rolls', 'Zungusha Mabega', 'Cercles d\'épaules', 'Schulterkreisen'), desc: L5('دوّري كتفيكِ ببطء إلى الخلف مع تنفس مريح.', 'Roll shoulders slowly backward with calm breaths.', 'Zungusha mabega polepole nyuma ukipumua kwa utulivu.', 'Roulez lentement les épaules vers l\'arrière.', 'Schultern langsam nach hinten kreisen.'), rep: L5('10 مرات', '10 reps', 'Mara 10', '10 rép.', '10 Wdh.') },
-    { id: 'chair', name: L5('الجلوس والوقوف من الكرسي', 'Chair Sit-to-Stand', 'Kukaa na Kusimama (Kiti)', 'Assis-debout sur chaise', 'Aufstehen vom Stuhl'), desc: L5('اجلسي وقومي ببطء بتحكم، واستندي إن احتجتِ.', 'Sit and stand with control; use support if needed.', 'Kaa na simama taratibu; tumia msaada ikihitajika.', 'Asseyez-vous et relevez-vous avec contrôle.', 'Kontrolliert hinsetzen und aufstehen.'), rep: L5('8 مرات', '8 reps', 'Mara 8', '8 rép.', '8 Wdh.') },
-    { id: 'wall',  name: L5('ضغط على الحائط', 'Wall Push-Ups', 'Push-up za Ukutani', 'Pompes murales', 'Wand-Liegestütze'), desc: L5('يداكِ على الحائط، اثني المرفقين ثم ادفعي بلطف.', 'Hands on wall, bend elbows slowly, then press back.', 'Mikono ukutani, kunja viwiko kisha sukuma polepole.', 'Mains au mur, pliez les coudes puis repoussez.', 'Hände an die Wand, Ellbogen beugen und abdrücken.'), rep: L5('8 مرات', '8 reps', 'Mara 8', '8 rép.', '8 Wdh.') },
-    { id: 'stretch', name: L5('إطالة الظهر والرقبة', 'Back & Neck Stretch', 'Kunyoosha Mgongo na Shingo', 'Étirement dos & nuque', 'Rücken- & Nackendehnung'), desc: L5('تمددي للأعلى بهدوء دون ألم، وتنفسي بعمق.', 'Reach upward gently without pain and breathe deeply.', 'Nyosha juu taratibu bila maumivu na vuta pumzi.', 'Étirez-vous vers le haut sans douleur en respirant.', 'Sanft nach oben strecken und tief atmen.'), rep: L5('30 ثانية', '30 sec', 'Sekunde 30', '30 s', '30 Sek') },
-    { id: 'calm',  name: L5('تنفس وهدوء', 'Calm Breathing', 'Kupumua kwa Utulivu', 'Respiration apaisante', 'Ruhige Atmung'), desc: L5('شهيق هادئ من الأنف، وزفير أطول من الفم.', 'Inhale gently through your nose, exhale longer.', 'Vuta pumzi polepole puani, toa ndefu mdomoni.', 'Inspirez par le nez, expirez plus longuement.', 'Ruhig durch die Nase ein, länger ausatmen.'), rep: L5('دقيقة', '1 min', 'Dakika 1', '1 min', '1 Min') }
+    { id: 'march', name: L5('مشي في المكان', 'March in Place', 'Tembea Mahali Pamoja', 'Marche sur place', 'Auf der Stelle gehen'), desc: L5('ارفعي ركبتيكِ بهدوء وحرّكي ذراعيكِ بتناغم.', 'Lift knees gently and swing arms smoothly.', 'Inua magoti polepole na zungusha mikono kwa utulivu.', 'Levez doucement les genoux en balançant les bras.', 'Knie sanft anheben und Arme locker mitschwingen.'), rep: L5('دقيقتان', '2 min', 'Dakika 2', '2 min', '2 Min'), steps: [
+      L5('قفي بظهر مستقيم والكتفان مسترخيان.', 'Stand tall with relaxed shoulders.', 'Simama wima, mabega yakiwa huru.', 'Tenez-vous droite, épaules relâchées.', 'Aufrecht stehen, Schultern locker.'),
+      L5('ارفعي ركبة بالتبادل حتى مستوى مريح وحرّكي الذراع المعاكسة.', 'Lift knees alternately to a comfy height, swinging opposite arms.', 'Inua goti moja baada ya jingine ukizungusha mkono tofauti.', 'Levez les genoux en alternance en balançant le bras opposé.', 'Knie abwechselnd locker heben, Arme gegengleich schwingen.'),
+      L5('تنفسي بانتظام وهبطي برفق على مقدمة القدم.', 'Breathe steadily and land softly on each step.', 'Pumua kwa utulivu na tua kwa upole.', 'Respirez régulièrement et posez le pied en douceur.', 'Ruhig atmen und sanft abrollen.')
+    ] },
+    { id: 'sh', name: L5('دوائر الكتفين', 'Shoulder Rolls', 'Zungusha Mabega', 'Cercles d\'épaules', 'Schulterkreisen'), desc: L5('دوّري كتفيكِ ببطء إلى الخلف مع تنفس مريح.', 'Roll shoulders slowly backward with calm breaths.', 'Zungusha mabega polepole nyuma ukipumua kwa utulivu.', 'Roulez lentement les épaules vers l\'arrière.', 'Schultern langsam nach hinten kreisen.'), rep: L5('10 مرات', '10 reps', 'Mara 10', '10 rép.', '10 Wdh.'), steps: [
+      L5('ارفعي الكتفين للأعلى نحو الأذنين مع شهيق.', 'Lift shoulders up toward your ears as you inhale.', 'Inua mabega juu kuelekea masikio ukivuta pumzi.', 'Montez les épaules vers les oreilles en inspirant.', 'Schultern beim Einatmen sanft hochziehen.'),
+      L5('اسحبيهما للخلف وافتحي الصدر بلطف.', 'Roll them back while opening your chest gently.', 'Yavute nyuma ukifungua kifua polepole.', 'Roulez-les vers l\'arrière en ouvrant la poitrine.', 'Nach hinten rollen und Brust öffnen.'),
+      L5('أخفضيهما مع الزفير وكرّري بدوائر ناعمة.', 'Lower on the exhale and repeat smooth circles.', 'Shusha ukitoa pumzi na rudia taratibu.', 'Relâchez à l\'expiration et répétez.', 'Beim Ausatmen senken, ruhig wiederholen.')
+    ] },
+    { id: 'chair', name: L5('الجلوس والوقوف من الكرسي', 'Chair Sit-to-Stand', 'Kukaa na Kusimama (Kiti)', 'Assis-debout sur chaise', 'Aufstehen vom Stuhl'), desc: L5('اجلسي وقومي ببطء بتحكم، واستندي إن احتجتِ.', 'Sit and stand with control; use support if needed.', 'Kaa na simama taratibu; tumia msaada ikihitajika.', 'Asseyez-vous et relevez-vous avec contrôle.', 'Kontrolliert hinsetzen und aufstehen.'), rep: L5('8 مرات', '8 reps', 'Mara 8', '8 rép.', '8 Wdh.'), steps: [
+      L5('اجلسي على طرف كرسي ثابت والقدمان بعرض الورك.', 'Sit near the edge of a sturdy chair, feet hip-width.', 'Kaa ukingoni mwa kiti imara, miguu upana wa nyonga.', 'Asseyez-vous au bord d\'une chaise stable, pieds écartés.', 'Vorn auf stabilem Stuhl sitzen, Füße hüftbreit.'),
+      L5('ميلي بالجذع قليلاً للأمام وادفعي بالكعبين للوقوف.', 'Lean slightly forward and press through heels to stand.', 'Inama kidogo mbele na sukuma kwa visigino kusimama.', 'Penchez-vous légèrement et poussez sur les talons.', 'Leicht vorbeugen und über die Fersen aufstehen.'),
+      L5('عودي للجلوس ببطء خلال 3 ثوانٍ دون ارتطام.', 'Lower back down slowly over 3 seconds with control.', 'Rudi kukaa polepole kwa sekunde 3 kwa udhibiti.', 'Redescendez lentement en 3 secondes.', 'Langsam in 3 Sekunden kontrolliert hinsetzen.')
+    ] },
+    { id: 'wall', name: L5('ضغط على الحائط', 'Wall Push-Ups', 'Push-up za Ukutani', 'Pompes murales', 'Wand-Liegestütze'), desc: L5('يداكِ على الحائط، اثني المرفقين ثم ادفعي بلطف.', 'Hands on wall, bend elbows slowly, then press back.', 'Mikono ukutani, kunja viwiko kisha sukuma polepole.', 'Mains au mur, pliez les coudes puis repoussez.', 'Hände an die Wand, Ellbogen beugen und abdrücken.'), rep: L5('8 مرات', '8 reps', 'Mara 8', '8 rép.', '8 Wdh.'), steps: [
+      L5('ضعي كفيكِ على الحائط بعرض الكتفين وتراجعي خطوة.', 'Place palms on wall at shoulder height, step back slightly.', 'Weka viganja ukutani usawa wa mabega, rudi hatua moja.', 'Mains au mur à hauteur d\'épaules, reculez d\'un pas.', 'Hände schulterhoch an die Wand, einen Schritt zurück.'),
+      L5('اثني المرفقين وقرّبي صدركِ للحائط مع جسم مستقيم.', 'Bend elbows to bring chest toward wall, body straight.', 'Kunja viwiko ukisogeza kifua ukutani, mwili wima.', 'Pliez les coudes en gardant le corps aligné.', 'Ellbogen beugen, Körper bleibt in einer Linie.'),
+      L5('ازفري وادفعي بلطف للعودة لوضع البداية.', 'Exhale and press smoothly back to start.', 'Toa pumzi na sukuma kurudi mwanzo.', 'Expirez et repoussez doucement le mur.', 'Ausatmen und kontrolliert zurückdrücken.')
+    ] },
+    { id: 'stretch', name: L5('إطالة الظهر والرقبة', 'Back & Neck Stretch', 'Kunyoosha Mgongo na Shingo', 'Étirement dos & nuque', 'Rücken- & Nackendehnung'), desc: L5('تمددي للأعلى بهدوء دون ألم، وتنفسي بعمق.', 'Reach upward gently without pain and breathe deeply.', 'Nyosha juu taratibu bila maumivu na vuta pumzi.', 'Étirez-vous vers le haut sans douleur en respirant.', 'Sanft nach oben strecken und tief atmen.'), rep: L5('30 ثانية', '30 sec', 'Sekunde 30', '30 s', '30 Sek'), steps: [
+      L5('ارفعي ذراعيكِ للأعلى بهدوء مع شد لطيف للعمود الفقري.', 'Reach both arms overhead to lengthen your spine.', 'Inua mikono yote juu kunyoosha uti wa mgongo.', 'Levez les bras au ciel pour allonger la colonne.', 'Beide Arme sanft nach oben strecken.'),
+      L5('ميلي برفق لليمين ثم لليسار دون حبس النفس.', 'Sway gently right then left without holding breath.', 'Inama taratibu kulia kisha kushoto ukipumua.', 'Inclinez doucement à droite puis à gauche.', 'Sanft nach rechts und links neigen, weiteratmen.'),
+      L5('أرخي الذراعين ببطء واشعري بتمدد الكتفين.', 'Lower arms slowly and let shoulders soften.', 'Shusha mikono polepole na pumzisha mabega.', 'Relâchez lentement les bras et les épaules.', 'Arme langsam senken und Schultern entspannen.')
+    ] },
+    { id: 'calm', name: L5('تنفس وهدوء', 'Calm Breathing', 'Kupumua kwa Utulivu', 'Respiration apaisante', 'Ruhige Atmung'), desc: L5('شهيق هادئ من الأنف، وزفير أطول من الفم.', 'Inhale gently through your nose, exhale longer.', 'Vuta pumzi polepole puani, toa ndefu mdomoni.', 'Inspirez par le nez, expirez plus longuement.', 'Ruhig durch die Nase ein, länger ausatmen.'), rep: L5('دقيقة', '1 min', 'Dakika 1', '1 min', '1 Min'), steps: [
+      L5('اجلسي بوضعية مريحة وأرخي الفك والكتفين.', 'Sit comfortably and soften your jaw and shoulders.', 'Kaa kwa raha, legeza taya na mabega.', 'Asseyez-vous confortablement, mâchoire détendue.', 'Bequem sitzen, Kiefer und Schultern lockern.'),
+      L5('شهيق هادئ من الأنف لمدة 4 ثوانٍ مع اتساع البطن.', 'Inhale gently through the nose for 4 seconds.', 'Vuta pumzi puani kwa sekunde 4.', 'Inspirez par le nez pendant 4 secondes.', '4 Sekunden ruhig durch die Nase einatmen.'),
+      L5('زفير بطيء من الفم لمدة 6 ثوانٍ وكرّري.', 'Exhale slowly through the mouth for 6 seconds.', 'Toa pumzi polepole mdomoni kwa sekunde 6.', 'Expirez lentement par la bouche 6 secondes.', '6 Sekunden langsam durch den Mund ausatmen.')
+    ] }
   ];
 
   const LIB_PARTS = {
     legs: {
       name: L5('الأرجل', 'Legs', 'Miguu', 'Jambes', 'Beine'),
       items: [
-        [L5('القرفصاء', 'Squat', 'Kuchuchumaa (Squat)', 'Squat', 'Kniebeuge'), L5('القدمان بعرض الورك، ادفعي الورك للخلف وحافظي على اتجاه الركبتين.', 'Feet hip-width, push hips back keeping knees aligned.', 'Miguu upana wa nyonga, sukuma nyonga nyuma.', 'Pieds largeur hanches, poussez le bassin vers l\'arrière.', 'Füße hüftbreit, Hüfte kontrolliert nach hinten.'), L5('جلوس ووقوف من كرسي', 'Chair sit-to-stand', 'Kukaa na kusimama kitini', 'Assis-debout sur chaise', 'Stuhl-Aufstehen'), L5('قرفصاء بدمبل أمام الصدر', 'Goblet squat', 'Squat na uzito kifuani', 'Goblet squat', 'Goblet Squat'), 'knee'],
-        [L5('الطعنة الخلفية', 'Reverse Lunge', 'Hatua ya Nyuma (Lunge)', 'Fente arrière', 'Ausfallschritt zurück'), L5('خطوة للخلف ثم انزلي بتحكم وادفعي بكعب القدم الأمامية.', 'Step back, lower with control, drive through front heel.', 'Piga hatua nyuma, shuka taratibu kisha inuka.', 'Reculez une jambe, descendez puis poussez sur le talon.', 'Einen Schritt zurück, kontrolliert senken.'), L5('بسند الحائط ومدى قصير', 'Wall-supported short range', 'Kwa msaada wa ukuta', 'Appui au mur', 'Mit Wandhalt'), L5('بدمبل في اليدين', 'Weighted lunge', 'Kwa uzito mikononi', 'Avec haltères', 'Mit Kurzhanteln'), 'knee,pelvic,post'],
-        [L5('رفع السمانة', 'Calf Raise', 'Kuinua Visigino', 'Élévation mollets', 'Wadenheben'), L5('ارتفعي على أطراف القدمين ثانية ثم انزلي ببطء.', 'Rise onto toes briefly, then lower slowly.', 'Inuka kwenye vidole sekunde moja, shuka polepole.', 'Montez sur la pointe des pieds puis redescendez.', 'Kurz auf die Zehenspitzen heben, langsam senken.'), L5('بسند', 'With support', 'Kwa kuegemea', 'Avec appui', 'Mit Halt'), L5('على درجة وبرجل واحدة', 'Single-leg on step', 'Mguu mmoja kwenye ngazi', 'Une jambe sur marche', 'Einbeinig an Stufe'), '']
+        { motion: 'squat', photo: 'chair', n: L5('القرفصاء', 'Squat', 'Kuchuchumaa (Squat)', 'Squat', 'Kniebeuge'), how: L5('القدمان بعرض الورك، ادفعي الورك للخلف وحافظي على اتجاه الركبتين.', 'Feet hip-width, push hips back keeping knees aligned.', 'Miguu upana wa nyonga, sukuma nyonga nyuma.', 'Pieds largeur hanches, poussez le bassin vers l\'arrière.', 'Füße hüftbreit, Hüfte kontrolliert nach hinten.'), beg: L5('جلوس ووقوف من كرسي', 'Chair sit-to-stand', 'Kukaa na kusimama kitini', 'Assis-debout sur chaise', 'Stuhl-Aufstehen'), adv: L5('قرفصاء بدمبل أمام الصدر', 'Goblet squat', 'Squat na uzito kifuani', 'Goblet squat', 'Goblet Squat'), c: 'knee', steps: [
+          L5('قفي والقدمان بعرض الورك وأصابع القدم للأمام قليلاً.', 'Stand feet hip-width, toes slightly turned out.', 'Simama miguu upana wa nyonga.', 'Pieds largeur hanches, orteils légèrement ouverts.', 'Füße hüftbreit, Zehen leicht nach außen.'),
+          L5('ادفعي الورك للخلف كأنكِ تجلسين مع صدر مرفوع.', 'Push hips back as if sitting, chest tall.', 'Sukuma nyonga nyuma kama unakaa, kifua juu.', 'Poussez le bassin vers l\'arrière, buste droit.', 'Hüfte nach hinten schieben, Brust stolz.'),
+          L5('ادفعي بالكعبين للأعلى وازفري عند الوقوف.', 'Drive through heels and exhale as you stand.', 'Sukuma kwa visigino kusimama na toa pumzi.', 'Poussez sur les talons en expirant.', 'Über die Fersen hochdrücken und ausatmen.')
+        ] },
+        { motion: 'lunge', n: L5('الطعنة الخلفية', 'Reverse Lunge', 'Hatua ya Nyuma (Lunge)', 'Fente arrière', 'Ausfallschritt zurück'), how: L5('خطوة للخلف ثم انزلي بتحكم وادفعي بكعب القدم الأمامية.', 'Step back, lower with control, drive through front heel.', 'Piga hatua nyuma, shuka taratibu kisha inuka.', 'Reculez une jambe, descendez puis poussez sur le talon.', 'Einen Schritt zurück, kontrolliert senken.'), beg: L5('بسند الحائط ومدى قصير', 'Wall-supported short range', 'Kwa msaada wa ukuta', 'Appui au mur', 'Mit Wandhalt'), adv: L5('بدمبل في اليدين', 'Weighted lunge', 'Kwa uzito mikononi', 'Avec haltères', 'Mit Kurzhanteln'), c: 'knee,pelvic,post', steps: [
+          L5('قفي مستقيمة وخذي خطوة ثابتة للخلف بإحدى القدمين.', 'Stand tall and step one foot smoothly backward.', 'Simama wima kisha piga hatua moja nyuma.', 'Reculez un pied en gardant le buste droit.', 'Aufrecht stehen, einen Fuß nach hinten setzen.'),
+          L5('اثني الركبتين بهدوء حتى زاوية مريحة دون ميل للأمام.', 'Lower both knees gently to a comfy depth.', 'Shusha magoti yote taratibu bila kuinama mbele.', 'Descendez les genoux avec contrôle.', 'Beide Knie ruhig und gerade absenken.'),
+          L5('ادفعي بكعب القدم الأمامية للعودة وبدّلي الجهة.', 'Press through your front heel to rise and switch sides.', 'Sukuma kwa kisigino cha mbele kisha badilisha.', 'Revenez en poussant sur le talon avant.', 'Über die vordere Ferse hoch, Seite wechseln.')
+        ] },
+        { motion: 'calf', n: L5('رفع السمانة', 'Calf Raise', 'Kuinua Visigino', 'Élévation mollets', 'Wadenheben'), how: L5('ارتفعي على أطراف القدمين ثانية ثم انزلي ببطء.', 'Rise onto toes briefly, then lower slowly.', 'Inuka kwenye vidole sekunde moja, shuka polepole.', 'Montez sur la pointe des pieds puis redescendez.', 'Kurz auf die Zehenspitzen heben, langsam senken.'), beg: L5('بسند', 'With support', 'Kwa kuegemea', 'Avec appui', 'Mit Halt'), adv: L5('على درجة وبرجل واحدة', 'Single-leg on step', 'Mguu mmoja kwenye ngazi', 'Une jambe sur marche', 'Einbeinig an Stufe'), c: '', steps: [
+          L5('قفي قرب حائط أو كرسي للتوازن والقدمان متوازيتان.', 'Stand tall near a chair or wall for light balance.', 'Simama karibu na kiti au ukuta kwa usawa.', 'Debout près d\'un appui, pieds parallèles.', 'Aufrecht neben Stuhl oder Wand stehen.'),
+          L5('ارفعي الكعبين عالياً على أطراف القدمين وثبّتي ثانية.', 'Lift heels high onto toes and pause 1 second.', 'Inua visigino juu na shikilia sekunde moja.', 'Montez sur la pointe des pieds et tenez 1 s.', 'Fersen hochdrücken und 1 Sekunde halten.'),
+          L5('أنزلي الكعبين ببطء وتحكم كامل.', 'Lower heels slowly back to the floor.', 'Shusha visigino polepole kwa udhibiti.', 'Redescendez lentement avec contrôle.', 'Fersen langsam und kontrolliert senken.')
+        ] }
       ]
     },
     glutes: {
       name: L5('الورك وخلف الفخذ', 'Hips & Glutes', 'Nyonga', 'Hanches & fessiers', 'Hüfte & Po'),
       items: [
-        [L5('رفع الحوض', 'Glute Bridge', 'Kuinua Nyonga (Bridge)', 'Pont fessier', 'Beckenheben'), L5('استلقي والركبتان مثنيتان، ارفعي الحوض حتى يستقيم مع الفخذ.', 'Lie back knees bent, lift hips to form a straight line.', 'Lala magoti yamepinda, inua nyonga juu.', 'Allongée genoux pliés, levez le bassin.', 'Rückenlage, Hüfte gerade anheben.'), L5('بوزن الجسم', 'Bodyweight', 'Uzito wa mwili', 'Poids du corps', 'Eigengewicht'), L5('برجل واحدة أو بثقل', 'Single-leg or weighted', 'Mguu mmoja au uzito', 'Une jambe ou lesté', 'Einbeinig oder Gewicht'), ''],
-        [L5('انحناء الورك', 'Hip Hinge', 'Kuinama kwa Nyonga', 'Charnière de hanche', 'Hüftbeuge'), L5('ظهر مستقيم، ادفعي الورك للخلف ثم قفي بشد عضلات الورك.', 'Keep back flat, push hips back, squeeze glutes to stand.', 'Mgongo sawa, sukuma nyonga nyuma kisha simama.', 'Dos droit, poussez les hanches puis redressez.', 'Rücken gerade, Hüfte zurückschieben.'), L5('بلا ثقل أمام حائط', 'Wall drill bodyweight', 'Bila uzito mbele ya ukuta', 'Face au mur sans charge', 'Ohne Gewicht'), L5('رفعة رومانية بالدمبل', 'Romanian deadlift', 'Deadlift ya Kiromania', 'Soulevé roumain', 'Rumänisches Kreuzheben'), 'back'],
-        [L5('رفع الساق جانباً', 'Side Leg Raise', 'Kuinua Mguu Pembeni', 'Élévation latérale jambe', 'Seitliches Beinheben'), L5('قفي بسند وارفعي الساق جانباً دون إمالة الحوض.', 'Hold support, lift leg sideways without leaning.', 'Shika msaada, inua mguu pembeni.', 'Avec appui, levez la jambe sur le côté.', 'Mit Halt das Bein seitlich heben.'), L5('بلا مقاومة', 'No resistance', 'Bila mpira', 'Sans résistance', 'Ohne Band'), L5('بشريط مطاطي', 'With mini-band', 'Kwa mpira wa mazoezi', 'Avec élastique', 'Mit Miniband'), '']
+        { motion: 'bridge', n: L5('رفع الحوض', 'Glute Bridge', 'Kuinua Nyonga (Bridge)', 'Pont fessier', 'Beckenheben'), how: L5('استلقي والركبتان مثنيتان، ارفعي الحوض حتى يستقيم مع الفخذ.', 'Lie back knees bent, lift hips to form a straight line.', 'Lala magoti yamepinda, inua nyonga juu.', 'Allongée genoux pliés, levez le bassin.', 'Rückenlage, Hüfte gerade anheben.'), beg: L5('بوزن الجسم', 'Bodyweight', 'Uzito wa mwili', 'Poids du corps', 'Eigengewicht'), adv: L5('برجل واحدة أو بثقل', 'Single-leg or weighted', 'Mguu mmoja au uzito', 'Une jambe ou lesté', 'Einbeinig oder Gewicht'), c: '', steps: [
+          L5('استلقي على ظهركِ والركبتان مثنيتان والقدمان قرب الورك.', 'Lie on your back, knees bent, feet flat.', 'Lala mgongo, magoti yamepinda, miguu chini.', 'Allongée sur le dos, genoux pliés, pieds à plat.', 'Auf den Rücken legen, Knie gebeugt, Füße flach.'),
+          L5('ادفعي بالكعبين وارفعي الحوض حتى يشكل خطاً مستقيماً.', 'Press through heels to lift hips into a straight line.', 'Sukuma kwa visigino kuinua nyonga juu.', 'Poussez sur les talons et montez le bassin.', 'Über die Fersen die Hüfte gerade anheben.'),
+          L5('ثبّتي ثانيتين ثم انزلي بالظهر فقرة فقرة.', 'Pause 2 seconds at the top, then lower slowly.', 'Shikilia sekunde 2 kisha shusha taratibu.', 'Tenez 2 s puis redescendez doucement.', '2 Sekunden halten, Wirbel für Wirbel abrollen.')
+        ] },
+        { motion: 'hinge', n: L5('انحناء الورك', 'Hip Hinge', 'Kuinama kwa Nyonga', 'Charnière de hanche', 'Hüftbeuge'), how: L5('ظهر مستقيم، ادفعي الورك للخلف ثم قفي بشد عضلات الورك.', 'Keep back flat, push hips back, squeeze glutes to stand.', 'Mgongo sawa, sukuma nyonga nyuma kisha simama.', 'Dos droit, poussez les hanches puis redressez.', 'Rücken gerade, Hüfte zurückschieben.'), beg: L5('بلا ثقل أمام حائط', 'Wall drill bodyweight', 'Bila uzito mbele ya ukuta', 'Face au mur sans charge', 'Ohne Gewicht'), adv: L5('رفعة رومانية بالدمبل', 'Romanian deadlift', 'Deadlift ya Kiromania', 'Soulevé roumain', 'Rumänisches Kreuzheben'), c: 'back', steps: [
+          L5('اثني الركبتين قليلاً جداً وحافظي على ظهر مستقيم.', 'Soften knees slightly and keep spine neutral.', 'Legeza magoti kidogo, mgongo uwe wima.', 'Genoux légèrement déverrouillés, dos plat.', 'Knie minimal beugen, Rücken bleibt lang.'),
+          L5('ادفعي الورك للخلف حتى تشعري بشد لطيف خلف الفخذ.', 'Push hips back until you feel a gentle hamstring stretch.', 'Sukuma nyonga nyuma hadi uhisi mvutano nyuma ya paja.', 'Poussez les hanches vers l\'arrière sans courber le dos.', 'Hüfte zurückschieben bis zur Dehnung im Bein.'),
+          L5('شدّي الورك وعودي للوقوف مع الزفير.', 'Squeeze glutes to stand tall as you exhale.', 'Bana nyonga na rudi kusimama ukitoa pumzi.', 'Contractez les fessiers pour vous redresser.', 'Gesäß anspannen und wieder aufrichten.')
+        ] },
+        { motion: 'sideleg', n: L5('رفع الساق جانباً', 'Side Leg Raise', 'Kuinua Mguu Pembeni', 'Élévation latérale jambe', 'Seitliches Beinheben'), how: L5('قفي بسند وارفعي الساق جانباً دون إمالة الحوض.', 'Hold support, lift leg sideways without leaning.', 'Shika msaada, inua mguu pembeni.', 'Avec appui, levez la jambe sur le côté.', 'Mit Halt das Bein seitlich heben.'), beg: L5('بلا مقاومة', 'No resistance', 'Bila mpira', 'Sans résistance', 'Ohne Band'), adv: L5('بشريط مطاطي', 'With mini-band', 'Kwa mpira wa mazoezi', 'Avec élastique', 'Mit Miniband'), c: '', steps: [
+          L5('قفي بجانب كرسي أو حائط مع جذع مستقيم.', 'Stand tall holding a chair or wall for support.', 'Simama wima ukishika kiti au ukuta.', 'Debout, main sur une chaise pour l\'équilibre.', 'Aufrecht stehen, an Stuhl oder Wand halten.'),
+          L5('ارفعي الساق الخارجية جانباً 30–45 درجة دون إمالة الخصر.', 'Lift outer leg 30–45° to the side without tilting.', 'Inua mguu wa nje pembeni bila kuinamisha kiuno.', 'Levez la jambe sur le côté sans pencher le buste.', 'Äußeres Bein seitlich anheben, Oberkörper stabil.'),
+          L5('أنزليها ببطء وكرّري ثم بدّلي للساق الأخرى.', 'Lower with control, finish reps, then switch legs.', 'Shusha taratibu kisha badilisha mguu.', 'Redescendez lentement puis changez de côté.', 'Langsam senken, danach Bein wechseln.')
+        ] }
       ]
     },
     back: {
       name: L5('الظهر', 'Back', 'Mgongo', 'Dos', 'Rücken'),
       items: [
-        [L5('تجديف بالشريط', 'Band Row', 'Kuvuta Mpira', 'Tirage élastique', 'Band-Rudern'), L5('اسحبي المرفقين للخلف وضمي لوحي الكتف.', 'Pull elbows back and gently squeeze shoulder blades.', 'Vuta viwiko nyuma ukibana mabega.', 'Tirez les coudes en arrière en serrant les omoplates.', 'Ellbogen zurückziehen, Schulterblätter zusammen.'), L5('جلوساً بشريط خفيف', 'Seated light band', 'Kukaa na mpira mwepesi', 'Assise bande légère', 'Sitzend leichtes Band'), L5('تجديف بدمبل', 'Dumbbell row', 'Kuvuta dumbbell', 'Rowing haltère', 'Kurzhantel-Rudern'), ''],
-        [L5('امتداد الظهر', 'Back Extension', 'Kunyoosha Mgongo', 'Extension lombaire', 'Rückenstrecker'), L5('على البطن، ارفعي الصدر قليلاً والنظر للأرض.', 'Face down, lift chest gently while looking down.', 'Lala kifudifudi, inua kifua kidogo.', 'Sur le ventre, soulevez légèrement la poitrine.', 'Bauchlage, Brust leicht anheben.'), L5('اليدان بجانبكِ', 'Arms at sides', 'Mikono pembeni', 'Bras le long du corps', 'Arme seitlich'), L5('تثبيت 5 ثوانٍ', '5-sec hold', 'Shikilia sekunde 5', 'Tenir 5 secondes', '5 Sek. halten'), 'back']
+        { motion: 'row', n: L5('تجديف بالشريط', 'Band Row', 'Kuvuta Mpira', 'Tirage élastique', 'Band-Rudern'), how: L5('اسحبي المرفقين للخلف وضمي لوحي الكتف.', 'Pull elbows back and gently squeeze shoulder blades.', 'Vuta viwiko nyuma ukibana mabega.', 'Tirez les coudes en arrière en serrant les omoplates.', 'Ellbogen zurückziehen, Schulterblätter zusammen.'), beg: L5('جلوساً بشريط خفيف', 'Seated light band', 'Kukaa na mpira mwepesi', 'Assise bande légère', 'Sitzend leichtes Band'), adv: L5('تجديف بدمبل', 'Dumbbell row', 'Kuvuta dumbbell', 'Rowing haltère', 'Kurzhantel-Rudern'), c: '', steps: [
+          L5('ثبّتي الشريط أمامكِ وأمسكيه بذراعين ممدودتين.', 'Anchor band in front and hold with arms extended.', 'Funga mpira mbele na shika mikono ikiwa wima.', 'Fixez l\'élastique devant vous, bras tendus.', 'Band vorn befestigen, Arme gestreckt halten.'),
+          L5('اسحبي المرفقين للخلف بجانب الخصر وضمي لوحي الكتف.', 'Pull elbows past your ribs, squeezing shoulder blades.', 'Vuta viwiko nyuma karibu na mbavu ukibana mabega.', 'Tirez les coudes en arrière, omoplates serrées.', 'Ellbogen eng zurückziehen, Schulterblätter zusammen.'),
+          L5('أعيدي الذراعين ببطء دون استدارة الكتفين.', 'Return arms slowly while keeping chest open.', 'Rudisha mikono polepole kifua kikiwa wazi.', 'Revenez lentement sans arrondir les épaules.', 'Langsam nach vorn lösen, Brust bleibt offen.')
+        ] },
+        { motion: 'backext', n: L5('امتداد الظهر', 'Back Extension', 'Kunyoosha Mgongo', 'Extension lombaire', 'Rückenstrecker'), how: L5('على البطن، ارفعي الصدر قليلاً والنظر للأرض.', 'Face down, lift chest gently while looking down.', 'Lala kifudifudi, inua kifua kidogo.', 'Sur le ventre, soulevez légèrement la poitrine.', 'Bauchlage, Brust leicht anheben.'), beg: L5('اليدان بجانبكِ', 'Arms at sides', 'Mikono pembeni', 'Bras le long du corps', 'Arme seitlich'), adv: L5('تثبيت 5 ثوانٍ', '5-sec hold', 'Shikilia sekunde 5', 'Tenir 5 secondes', '5 Sek. halten'), c: 'back', steps: [
+          L5('استلقي على بطنكِ على سجادة والنظر نحو الأرض.', 'Lie face down on a mat looking down at the floor.', 'Lala kifudifudi kwenye mkeka ukitazama chini.', 'Allongée sur le ventre, regard vers le sol.', 'Auf dem Bauch liegen, Blick nach unten.'),
+          L5('ارفعي صدركِ بضع سنتيمترات بلطف دون شد الرقبة.', 'Lift chest just a few centimeters with relaxed neck.', 'Inua kifua kidogo bila kukaza shingo.', 'Soulevez légèrement le buste, nuque longue.', 'Brust sanft wenige Zentimeter anheben.'),
+          L5('ثبّتي ثانيتين ثم انزلي بهدوء مع الزفير.', 'Hold 2 seconds, then lower calmly on exhale.', 'Shikilia sekunde 2 kisha shuka taratibu.', 'Tenez 2 s puis reposez en expirant.', '2 Sekunden halten, ruhig absenken.')
+        ] }
       ]
     },
     upper: {
       name: L5('الصدر والأكتاف والذراعان', 'Upper Body', 'Mwili wa Juu', 'Haut du corps', 'Oberkörper'),
       items: [
-        [L5('الضغط', 'Push-Up', 'Push-Up', 'Pompe', 'Liegestütz'), L5('الجسم خط واحد، انزلي بالصدر ثم ادفعي.', 'Body in one line, lower chest and press back up.', 'Mwili mstari mmoja, shusha kifua kisha sukuma.', 'Corps aligné, descendez puis poussez.', 'Körper gerade halten, kontrolliert drücken.'), L5('على الحائط', 'Wall push-up', 'Ukutani', 'Au mur', 'An der Wand'), L5('على الأرض بوزن الجسم', 'Floor push-up', 'Chini sakafuni', 'Au sol', 'Am Boden'), 'shoulder,post'],
-        [L5('ضغط للأعلى', 'Overhead Press', 'Kusukuma Juu', 'Développé épaules', 'Schulterdrücken'), L5('ادفعي من مستوى الكتف دون تقوس الظهر.', 'Press from shoulder level without arching lower back.', 'Sukuma kutoka mabegani bila kupinda mgongo.', 'Poussez sans cambrer le dos.', 'Ohne Hohlkreuz nach oben drücken.'), L5('قنينتا ماء', 'Water bottles', 'Chupa za maji', 'Bouteilles d\'eau', 'Wasserflaschen'), L5('دمبل وقوفاً', 'Standing dumbbells', 'Dumbbell ukisimama', 'Haltères debout', 'Kurzhanteln stehend'), 'shoulder'],
-        [L5('ثني الذراعين', 'Bicep Curl', 'Kukunja Mikono', 'Curl biceps', 'Bizeps-Curl'), L5('المرفقان بجانب الخصر، ارفعي وأنزلي ببطء.', 'Keep elbows tucked, curl up and lower slowly.', 'Viwiko karibu na kiuno, inua taratibu.', 'Coudes près du corps, montez et descendez.', 'Ellbogen eng am Körper, ruhig heben.'), L5('شريط مطاطي', 'Resistance band', 'Mpira wa mazoezi', 'Élastique', 'Widerstandsband'), L5('دمبل', 'Dumbbells', 'Dumbbell', 'Haltères', 'Kurzhanteln'), '']
+        { motion: 'pushup', photo: 'wall', n: L5('الضغط', 'Push-Up', 'Push-Up', 'Pompe', 'Liegestütz'), how: L5('الجسم خط واحد، انزلي بالصدر ثم ادفعي.', 'Body in one line, lower chest and press back up.', 'Mwili mstari mmoja, shusha kifua kisha sukuma.', 'Corps aligné, descendez puis poussez.', 'Körper gerade halten, kontrolliert drücken.'), beg: L5('على الحائط', 'Wall push-up', 'Ukutani', 'Au mur', 'An der Wand'), adv: L5('على الأرض بوزن الجسم', 'Floor push-up', 'Chini sakafuni', 'Au sol', 'Am Boden'), c: 'shoulder,post', steps: [
+          L5('ضعي يديكِ على حائط أو طاولة ثابتة بعرض الكتفين.', 'Place hands shoulder-width on a wall or sturdy surface.', 'Weka mikono ukutani au sakafuni upana wa mabega.', 'Mains largeur d\'épaules sur un mur ou au sol.', 'Hände schulterbreit an Wand oder Boden setzen.'),
+          L5('اثني المرفقين بزاوية مائلة مع شد لطيف للبطن.', 'Bend elbows at a slight angle with core braced.', 'Kunja viwiko ukikaza tumbo kidogo.', 'Pliez les coudes en gainant le ventre.', 'Ellbogen beugen, Bauch sanft anspannen.'),
+          L5('ادفعي بقوة متوازنة حتى تستقيم الذراعان.', 'Press smoothly back up while exhaling.', 'Sukuma kurudi mwanzo ukitoa pumzi.', 'Repoussez de manière fluide en expirant.', 'Beim Ausatmen kontrolliert hochdrücken.')
+        ] },
+        { motion: 'press', n: L5('ضغط للأعلى', 'Overhead Press', 'Kusukuma Juu', 'Développé épaules', 'Schulterdrücken'), how: L5('ادفعي من مستوى الكتف دون تقوس الظهر.', 'Press from shoulder level without arching lower back.', 'Sukuma kutoka mabegani bila kupinda mgongo.', 'Poussez sans cambrer le dos.', 'Ohne Hohlkreuz nach oben drücken.'), beg: L5('قنينتا ماء', 'Water bottles', 'Chupa za maji', 'Bouteilles d\'eau', 'Wasserflaschen'), adv: L5('دمبل وقوفاً', 'Standing dumbbells', 'Dumbbell ukisimama', 'Haltères debout', 'Kurzhanteln stehend'), c: 'shoulder', steps: [
+          L5('احملي قنينتي ماء أو دمبل بمستوى الكتفين.', 'Hold water bottles or light weights at shoulder height.', 'Shika chupa za maji au dumbbell usawa wa mabega.', 'Tenez des bouteilles ou haltères aux épaules.', 'Wasserflaschen oder Gewichte auf Schulterhöhe.'),
+          L5('ادفعي للأعلى مباشرة مع إبقاء البطن مشدوداً.', 'Press straight overhead without arching your back.', 'Sukuma moja kwa moja juu bila kupinda mgongo.', 'Poussez au-dessus de la tête sans cambrer.', 'Gerade nach oben drücken, Rücken stabil.'),
+          L5('أنزلي ببطء لمستوى الكتف وكرّري.', 'Lower with control back to shoulder height.', 'Shusha taratibu mabegani na rudia.', 'Redescendez lentement aux épaules.', 'Langsam auf Schulterhöhe zurückführen.')
+        ] },
+        { motion: 'curl', n: L5('ثني الذراعين', 'Bicep Curl', 'Kukunja Mikono', 'Curl biceps', 'Bizeps-Curl'), how: L5('المرفقان بجانب الخصر، ارفعي وأنزلي ببطء.', 'Keep elbows tucked, curl up and lower slowly.', 'Viwiko karibu na kiuno, inua taratibu.', 'Coudes près du corps, montez et descendez.', 'Ellbogen eng am Körper, ruhig heben.'), beg: L5('شريط مطاطي', 'Resistance band', 'Mpira wa mazoezi', 'Élastique', 'Widerstandsband'), adv: L5('دمبل', 'Dumbbells', 'Dumbbell', 'Haltères', 'Kurzhanteln'), c: '', steps: [
+          L5('أبقي المرفقين ملتصقين بجانبي الخصر.', 'Keep elbows tucked gently beside your waist.', 'Weka viwiko karibu na kiuno.', 'Gardez les coudes collés aux côtes.', 'Ellbogen eng an der Taille halten.'),
+          L5('ارفعي الساعدين نحو الكتفين مع زفير.', 'Curl forearms smoothly toward your shoulders.', 'Kunja mikono kuelekea mabega ukitoa pumzi.', 'Montez les avant-bras vers les épaules.', 'Unterarme ruhig zu den Schultern beugen.'),
+          L5('أنزلي ببطء في 3 ثوانٍ دون تأرجح.', 'Lower slowly over 3 seconds without swinging.', 'Shusha polepole bila kutikisa mwili.', 'Redescendez lentement sans élan.', 'In 3 Sekunden ohne Schwung absenken.')
+        ] }
       ]
     },
     core: {
       name: L5('البطن والجذع وقاع الحوض', 'Core & Pelvic Floor', 'Tumbo na Kiini', 'Abdos & périnée', 'Rumpf & Beckenboden'),
       items: [
-        [L5('الحشرة الميتة', 'Dead Bug', 'Dead Bug', 'Insecte mort', 'Dead Bug'), L5('ظهركِ ملامس للأرض، مدي ذراعاً والساق المقابلة.', 'Press lower back gently down; extend opposite arm/leg.', 'Mgongo chini, nyosha mkono na mguu tofauti.', 'Dos plaqué au sol, tendez bras et jambe opposés.', 'Unteren Rücken am Boden halten, gegengleich strecken.'), L5('الأرجل فقط', 'Legs only', 'Miguu pekee', 'Jambes seulement', 'Nur Beine'), L5('بثقل خفيف', 'Light weight', 'Kwa uzito mdogo', 'Avec poids léger', 'Mit leichtem Gewicht'), 'post,pelvic'],
-        [L5('الطائر والكلب', 'Bird-Dog', 'Bird-Dog', 'Oiseau-chien', 'Bird-Dog'), L5('على أربع، مدي ذراعاً وساقاً دون دوران الحوض.', 'On all fours, extend arm and leg keeping hips level.', 'Kwa magoti na mikono, nyosha mkono na mguu.', 'À quatre pattes, tendez bras et jambe sans pivoter.', 'Im Vierfüßlerstand ruhig strecken.'), L5('ساق فقط', 'Leg only', 'Mguu pekee', 'Jambe seule', 'Nur Bein'), L5('تثبيت 8 ثوانٍ', '8-sec hold', 'Shikilia sekunde 8', 'Tenir 8 secondes', '8 Sek. halten'), ''],
-        [L5('شد قاع الحوض', 'Pelvic Floor Squeeze', 'Mazoezi ya Kegel', 'Gainage périnée', 'Beckenbodentraining'), L5('شدي بلطف دون حبس النفس، ثم أرخي تماماً.', 'Engage gently while breathing normally, then fully relax.', 'Kaza taratibu ukipumua kawaida, kisha achia.', 'Contractez en respirant, puis relâchez totalement.', 'Sanft anspannen, weiteratmen, dann ganz lösen.'), L5('3 ثوانٍ × 8', '3 sec × 8', 'Sekunde 3 × 8', '3 s × 8', '3 Sek. × 8'), L5('10 ثوانٍ ومرات سريعة', '10 sec + quick pulses', 'Sekunde 10 + haraka', '10 s + rapides', '10 Sek. + kurz'), '']
+        { motion: 'deadbug', n: L5('الحشرة الميتة', 'Dead Bug', 'Dead Bug', 'Insecte mort', 'Dead Bug'), how: L5('ظهركِ ملامس للأرض، مدي ذراعاً والساق المقابلة.', 'Press lower back gently down; extend opposite arm/leg.', 'Mgongo chini, nyosha mkono na mguu tofauti.', 'Dos plaqué au sol, tendez bras et jambe opposés.', 'Unteren Rücken am Boden halten, gegengleich strecken.'), beg: L5('الأرجل فقط', 'Legs only', 'Miguu pekee', 'Jambes seulement', 'Nur Beine'), adv: L5('بثقل خفيف', 'Light weight', 'Kwa uzito mdogo', 'Avec poids léger', 'Mit leichtem Gewicht'), c: 'post,pelvic', steps: [
+          L5('استلقي وارفعي الذراعين للأعلى والركبتين بزاوية 90°.', 'Lie back, arms up, knees bent at 90° tabletop.', 'Lala mgongo, mikono juu, magoti pembe 90°.', 'Allongée, bras tendus, genoux à 90°.', 'Rückenlage, Arme hoch, Knie im 90°-Winkel.'),
+          L5('مدّي ذراعاً للخلف والساق المقابلة للأمام مع تثبيت الظهر.', 'Extend opposite arm & leg while keeping lower back flat.', 'Nyosha mkono mmoja na mguu tofauti taratibu.', 'Tendez bras et jambe opposés sans décoller le dos.', 'Arm und gegenüberliegendes Bein strecken.'),
+          L5('عودي للمنتصف وبدّلي الجهة ببطء.', 'Return to center and switch sides smoothly.', 'Rudi katikati na badilisha upande.', 'Revenez au centre et alternez.', 'Zur Mitte zurück und Seite wechseln.')
+        ] },
+        { motion: 'birddog', n: L5('الطائر والكلب', 'Bird-Dog', 'Bird-Dog', 'Oiseau-chien', 'Bird-Dog'), how: L5('على أربع، مدي ذراعاً وساقاً دون دوران الحوض.', 'On all fours, extend arm and leg keeping hips level.', 'Kwa magoti na mikono, nyosha mkono na mguu.', 'À quatre pattes, tendez bras et jambe sans pivoter.', 'Im Vierfüßlerstand ruhig strecken.'), beg: L5('ساق فقط', 'Leg only', 'Mguu pekee', 'Jambe seule', 'Nur Bein'), adv: L5('تثبيت 8 ثوانٍ', '8-sec hold', 'Shikilia sekunde 8', 'Tenir 8 secondes', '8 Sek. halten'), c: '', steps: [
+          L5('ارتكزي على اليدين والركبتين بظهر مستوٍ.', 'Start on hands and knees with a flat back.', 'Piga magoti na mikono chini, mgongo wima.', 'À quatre pattes, dos plat et nuque longue.', 'Im Vierfüßlerstand mit geradem Rücken starten.'),
+          L5('مدّي ذراعاً للأمام والساق المقابلة للخلف باستقامة.', 'Reach one arm forward and opposite leg straight back.', 'Nyosha mkono mbele na mguu tofauti nyuma.', 'Allongez un bras devant et la jambe opposée derrière.', 'Einen Arm vor, gegenüberliegendes Bein zurück.'),
+          L5('حافظي على ثبات الحوض ثم بدّلي الجانب.', 'Keep hips level, pause, then switch sides.', 'Weka nyonga sawa, kisha badilisha upande.', 'Gardez le bassin stable puis changez de côté.', 'Hüfte ruhig halten, dann Seite wechseln.')
+        ] },
+        { motion: 'kegel', photo: 'calm', n: L5('شد قاع الحوض', 'Pelvic Floor Squeeze', 'Mazoezi ya Kegel', 'Gainage périnée', 'Beckenbodentraining'), how: L5('شدي بلطف دون حبس النفس، ثم أرخي تماماً.', 'Engage gently while breathing normally, then fully relax.', 'Kaza taratibu ukipumua kawaida, kisha achia.', 'Contractez en respirant, puis relâchez totalement.', 'Sanft anspannen, weiteratmen, dann ganz lösen.'), beg: L5('3 ثوانٍ × 8', '3 sec × 8', 'Sekunde 3 × 8', '3 s × 8', '3 Sek. × 8'), adv: L5('10 ثوانٍ ومرات سريعة', '10 sec + quick pulses', 'Sekunde 10 + haraka', '10 s + rapides', '10 Sek. + kurz'), c: '', steps: [
+          L5('اجلسي أو استلقي بارتياح وتنفسي بعمق.', 'Sit or lie comfortably with relaxed shoulders.', 'Kaa au lala kwa raha ukipumua kawaida.', 'Installez-vous confortablement en respirant.', 'Bequem sitzen oder liegen, ruhig atmen.'),
+          L5('مع الزفير ارفعي وشدّي عضلات قاع الحوض بلطف لـ 3–5 ثوانٍ.', 'On exhale, gently lift and engage pelvic floor 3–5s.', 'Ukitoa pumzi, kaza misuli ya nyonga kwa sekunde 3–5.', 'À l\'expiration, engagez doucement le périnée 3–5 s.', 'Beim Ausatmen Beckenboden sanft 3–5 Sek. anspannen.'),
+          L5('أرخي تماماً مع الشهيق قبل التكرار التالي.', 'Fully relax on inhale before the next rep.', 'Achia kabisa ukivuta pumzi kabla ya kurudia.', 'Relâchez complètement à l\'inspiration.', 'Beim Einatmen vollständig loslassen.')
+        ] }
       ]
     },
     cardio: {
       name: L5('اللياقة والمرونة', 'Cardio & Mobility', 'Moyo na Unyumbufu', 'Cardio & mobilité', 'Cardio & Dehnung'),
       items: [
-        [L5('المشي السريع', 'Brisk Walk', 'Kutembea Haraka', 'Marche rapide', 'Zügiges Gehen'), L5('سرعة تتكلمين معها ولا تغنين.', 'A pace where you can talk comfortably, not sing.', 'Mwendo unaoweza kuongea lakini si kuimba.', 'Un rythme où vous parlez sans pouvoir chanter.', 'Tempo, bei dem du noch sprechen kannst.'), L5('10 دقائق', '10 min', 'Dakika 10', '10 min', '10 Min'), L5('40 دقيقة أو منحدر', '40 min or incline', 'Dakika 40 au mwinuko', '40 min ou pente', '40 Min oder Steigung'), ''],
-        [L5('إطالة الورك والصدر', 'Hip & Chest Stretch', 'Kunyoosha Nyonga na Kifua', 'Étirement hanches & poitrine', 'Hüft- & Brustdehnung'), L5('ثبّتي 30 ثانية لكل وضعية دون ألم.', 'Hold 30 sec per side with zero pain.', 'Shikilia sekunde 30 kila upande bila maumivu.', 'Tenez 30 s par côté sans douleur.', '30 Sek. pro Seite schmerzfrei halten.'), L5('بسند', 'With support', 'Kwa msaada', 'Avec appui', 'Mit Halt'), L5('يوغا 20 دقيقة', '20 min gentle yoga', 'Yoga dakika 20', 'Yoga doux 20 min', '20 Min sanftes Yoga'), '']
+        { motion: 'walk', photo: 'march', n: L5('المشي السريع', 'Brisk Walk', 'Kutembea Haraka', 'Marche rapide', 'Zügiges Gehen'), how: L5('سرعة تتكلمين معها ولا تغنين.', 'A pace where you can talk comfortably, not sing.', 'Mwendo unaoweza kuongea lakini si kuimba.', 'Un rythme où vous parlez sans pouvoir chanter.', 'Tempo, bei dem du noch sprechen kannst.'), beg: L5('10 دقائق', '10 min', 'Dakika 10', '10 min', '10 Min'), adv: L5('40 دقيقة أو منحدر', '40 min or incline', 'Dakika 40 au mwinuko', '40 min ou pente', '40 Min oder Steigung'), c: '', steps: [
+          L5('ابدئي بدقيقتين مشي هادئ للإحماء.', 'Start with 2 minutes at an easy warm-up pace.', 'Anza na dakika 2 za mwendo polepole.', 'Démarrez par 2 minutes de marche douce.', '2 Minuten locker zum Aufwärmen gehen.'),
+          L5('زيدي الخطوة وحرّكي الذراعين بإيقاع نشيط.', 'Pick up your stride and swing arms purposefully.', 'Ongeza mwendo na zungusha mikono kwa nguvu.', 'Accélérez le pas en balançant les bras.', 'Schritt verlängern, Arme aktiv mitschwingen.'),
+          L5('اختمي بدقيقتين تهدئة وشرب الماء.', 'Finish with a 2-minute cool-down and water.', 'Maliza na dakika 2 za kupoa na kunywa maji.', 'Terminez par 2 min de retour au calme.', 'Mit 2 Minuten Ausgehen und Wasser beenden.')
+        ] },
+        { motion: 'stretch', photo: 'stretch', n: L5('إطالة الورك والصدر', 'Hip & Chest Stretch', 'Kunyoosha Nyonga na Kifua', 'Étirement hanches & poitrine', 'Hüft- & Brustdehnung'), how: L5('ثبّتي 30 ثانية لكل وضعية دون ألم.', 'Hold 30 sec per side with zero pain.', 'Shikilia sekunde 30 kila upande bila maumivu.', 'Tenez 30 s par côté sans douleur.', '30 Sek. pro Seite schmerzfrei halten.'), beg: L5('بسند', 'With support', 'Kwa msaada', 'Avec appui', 'Mit Halt'), adv: L5('يوغا 20 دقيقة', '20 min gentle yoga', 'Yoga dakika 20', 'Yoga doux 20 min', '20 Min sanftes Yoga'), c: '', steps: [
+          L5('افتحي صدركِ ومدّي ذراعيكِ للأعلى أو للخلف بلطف.', 'Open chest and reach arms gently up or back.', 'Fungua kifua na nyosha mikono juu au nyuma.', 'Ouvrez la poitrine en levant doucement les bras.', 'Brust öffnen und Arme sanft strecken.'),
+          L5('توقفي عند شعور بالتمدد المريح بلا ألم.', 'Stop at a gentle stretch — never sharp pain.', 'Simama pale unapohisi mvutano mwepesi tu.', 'Restez dans un étirement doux, jamais douloureux.', 'Nur bis zur angenehmen Dehnung gehen.'),
+          L5('خذي 4 أنفاس بطيئة ثم بدّلي الجانب.', 'Take 4 slow breaths, then switch sides.', 'Vuta pumzi 4 polepole kisha badilisha upande.', 'Prenez 4 respirations lentes puis changez.', '4 ruhige Atemzüge, dann Seite wechseln.')
+        ] }
       ]
     }
   };
@@ -3037,8 +3716,24 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     'القرم': [23.61, 58.48], 'شاطئ القرم': [23.62, 58.45], 'الخوير': [23.59, 58.42], 'بوشر': [23.57, 58.40],
     'الغبرة': [23.59, 58.40], 'العذيبة': [23.60, 58.37], 'الوطية': [23.59, 58.52], 'مطرح': [23.62, 58.56],
     'العامرات': [23.52, 58.50], 'الأنصب': [23.55, 58.34], 'الموج': [23.63, 58.28], 'الحيل': [23.65, 58.24],
-    'الموالح': [23.60, 58.24], 'الخوض': [23.59, 58.17], 'المعبيلة': [23.63, 58.11], 'السيب': [23.67, 58.19]
+    'الموالح': [23.60, 58.24], 'الخوض': [23.59, 58.17], 'المعبيلة': [23.63, 58.11], 'السيب': [23.67, 58.19],
+    'صلالة': [17.02, 54.09], 'صحار': [24.35, 56.71], 'نزوى': [22.93, 57.53], 'صور': [22.57, 59.53]
   };
+
+  const CLINICS_OMAN = [
+    { name: L5('المستشفى السلطاني', 'Royal Hospital', 'Hospitali ya Royal', 'Royal Hospital', 'Royal Hospital'), area: 'بوشر', lat: 23.5835, lng: 58.3976, tel: '+96824599000', telDisp: '2459 9000', tags: ['women', 'emergency'], desc: L5('طوارئ 24/7، صحة المرأة والولادة، وعيادات تخصصية.', '24/7 emergency, women\'s health & specialty clinics.', 'Dharura 24/7, afya ya wanawake na kliniki maalum.', 'Urgences 24/7, santé des femmes et spécialités.', 'Notaufnahme 24/7, Frauengesundheit & Fachkliniken.') },
+    { name: L5('مستشفى خولة', 'Khoula Hospital', 'Hospitali ya Khoula', 'Hôpital Khoula', 'Khoula Krankenhaus'), area: 'الوطية', lat: 23.6006, lng: 58.5082, tel: '+96824563625', telDisp: '2456 3625', tags: ['physio', 'emergency'], desc: L5('طوارئ 24/7، جراحة العظام، وإعادة التأهيل والعلاج الطبيعي.', '24/7 emergency, orthopedics & physiotherapy rehab.', 'Dharura 24/7, mifupa na tiba ya viungo.', 'Urgences 24/7, orthopédie et kinésithérapie.', 'Notaufnahme 24/7, Orthopädie & Physiotherapie.') },
+    { name: L5('مستشفى جامعة السلطان قابوس', 'Sultan Qaboos University Hospital', 'Hospitali ya SQU', 'Hôpital Universitaire SQU', 'SQU-Universitätsklinik'), area: 'الخوض', lat: 23.5916, lng: 58.1725, tel: '+96824147777', telDisp: '2414 7777', tags: ['women', 'physio', 'emergency'], desc: L5('مركز طبي متكامل: صحة المرأة، العلاج الطبيعي، والطوارئ.', 'Comprehensive care: women\'s health, physio & 24/7 ER.', 'Huduma kamili: afya ya wanawake, tiba ya viungo na ER.', 'Soins complets : femmes, kiné et urgences 24/7.', 'Vollversorgung: Frauengesundheit, Physio & Notaufnahme.') },
+    { name: L5('مستشفى NMC التخصصي الغبرة', 'NMC Specialty Hospital Al Ghoubra', 'Hospitali ya NMC Al Ghoubra', 'NMC Specialty Hospital Ghubrah', 'NMC Specialty Hospital Ghubrah'), area: 'الغبرة', lat: 23.5882, lng: 58.4046, tel: '+96824504000', telDisp: '2450 4000', tags: ['women', 'physio', 'emergency'], desc: L5('عيادة النساء والتغذية العلاجية والعلاج الطبيعي 24/7.', 'OB-GYN, clinical nutrition & physiotherapy 24/7.', 'Afya ya wanawake, lishe na tiba ya viungo 24/7.', 'Gynécologie, nutrition clinique et kinésithérapie.', 'Gynäkologie, Ernährungsmedizin & Physiotherapie.') },
+    { name: L5('مستشفى أستر الرفاعة الغبرة', 'Aster Al Raffah Hospital Ghubrah', 'Hospitali ya Aster Al Raffah', 'Hôpital Aster Al Raffah', 'Aster Al Raffah Krankenhaus'), area: 'الغبرة', lat: 23.5918, lng: 58.4021, tel: '+96824618900', telDisp: '2461 8900', tags: ['women', 'emergency'], desc: L5('رعاية نسائية متكاملة وعيادات عامة وطوارئ.', 'Women\'s care, general medicine & 24/7 urgent care.', 'Huduma za wanawake, tiba ya jumla na dharura.', 'Soins féminins, médecine générale et urgences.', 'Frauenheilkunde, Allgemeinmedizin & Notaufnahme.') },
+    { name: L5('مستشفى مسقط الخاص', 'Muscat Private Hospital', 'Hospitali ya Muscat Private', 'Muscat Private Hospital', 'Muscat Private Hospital'), area: 'بوشر', lat: 23.5754, lng: 58.3965, tel: '+96824583600', telDisp: '2458 3600', tags: ['women', 'physio', 'emergency'], desc: L5('صحة المرأة، أمراض النساء، والعلاج الطبيعي الرياضي.', 'Women\'s wellness, OB-GYN & sports physiotherapy.', 'Afya ya wanawake na tiba ya viungo vya michezo.', 'Bien-être féminin, gynéco et kiné du sport.', 'Frauengesundheit, Gynäkologie & Sportphysiotherapie.') },
+    { name: L5('مستشفى ستاركير السيب', 'Starcare Hospital Seeb', 'Hospitali ya Starcare Seeb', 'Hôpital Starcare Seeb', 'Starcare Krankenhaus Seeb'), area: 'الموالح', lat: 23.6098, lng: 58.2341, tel: '+96824558333', telDisp: '2455 8333', tags: ['women', 'physio'], desc: L5('عيادات نسائية، علاج طبيعي، وفحوصات دورية في السيب.', 'Women\'s clinics, physiotherapy & routine check-ups.', 'Kliniki za wanawake, tiba ya viungo na uchunguzi.', 'Cliniques femmes, kiné et bilans réguliers.', 'Frauenklinik, Physiotherapie & Vorsorgeuntersuchungen.') },
+    { name: L5('مستشفى بدر السماء الخوض', 'Badr Al Samaa Hospital Al Khoud', 'Hospitali ya Badr Al Samaa', 'Hôpital Badr Al Samaa Al Khoud', 'Badr Al Samaa Al Khoud'), area: 'الخوض', lat: 23.6224, lng: 58.1986, tel: '+96824546099', telDisp: '2454 6099', tags: ['women', 'physio', 'emergency'], desc: L5('عيادة نسائية، علاج طبيعي، وخدمة طوارئ في الخوض.', 'Women\'s clinic, physiotherapy & 24/7 care in Al Khoud.', 'Kliniki ya wanawake, tiba ya viungo na dharura 24/7.', 'Clinique féminine, kiné et urgences à Al Khoud.', 'Frauenklinik, Physio & Notdienst in Al Khoud.') },
+    { name: L5('مستشفى الحياة الدولي', 'Al Hayat International Hospital', 'Hospitali ya Al Hayat', 'Al Hayat International Hospital', 'Al Hayat International Hospital'), area: 'الغبرة', lat: 23.5934, lng: 58.3982, tel: '+96822004000', telDisp: '2200 4000', tags: ['women', 'physio'], desc: L5('عيادة نساء وولادة وتغذية وتأهيل عضلي.', 'OB-GYN, nutrition & musculoskeletal rehab.', 'Afya ya wanawake, lishe na mazoezi tiba.', 'Gynécologie, nutrition et rééducation.', 'Gynäkologie, Ernährung & Rehabilitation.') },
+    { name: L5('مستشفى السلطان قابوس بصلالة', 'Sultan Qaboos Hospital Salalah', 'Hospitali ya Salalah', 'Hôpital de Salalah', 'Krankenhaus Salalah'), area: 'صلالة', lat: 17.0151, lng: 54.0924, tel: '+96823216000', telDisp: '2321 6000', tags: ['women', 'emergency'], desc: L5('المستشفى المرجعي في ظفار — طوارئ 24/7 وصحة المرأة.', 'Main Dhofar referral hospital — 24/7 ER & women\'s care.', 'Hospitali kuu Dhofar — dharura 24/7 na afya ya wanawake.', 'Hôpital principal du Dhofar — urgences 24/7 et maternité.', 'Zentralklinik in Dhofar — 24/7 Notaufnahme & Frauenklinik.') },
+    { name: L5('مستشفى صحار', 'Sohar Hospital', 'Hospitali ya Sohar', 'Hôpital de Sohar', 'Krankenhaus Sohar'), area: 'صحار', lat: 24.3461, lng: 56.7075, tel: '+96826840300', telDisp: '2684 0300', tags: ['women', 'emergency'], desc: L5('المستشفى المرجعي بشمال الباطنة — طوارئ وعيادات نسائية.', 'North Batinah referral hospital — 24/7 ER & women\'s care.', 'Hospitali kuu Batinah — dharura 24/7 na wanawake.', 'Hôpital de référence — urgences 24/7 et maternité.', 'Klinikum Nord-Batina — 24/7 Notaufnahme & Frauenklinik.') },
+    { name: L5('مستشفى نزوى', 'Nizwa Hospital', 'Hospitali ya Nizwa', 'Hôpital de Nizwa', 'Krankenhaus Nizwa'), area: 'نزوى', lat: 22.9333, lng: 57.5333, tel: '+96825211999', telDisp: '2521 1999', tags: ['women', 'physio', 'emergency'], desc: L5('المستشفى المرجعي بالداخلية — طوارئ وعلاج طبيعي.', 'Ad Dakhiliyah referral hospital — 24/7 ER & physio.', 'Hospitali kuu Dakhiliyah — dharura 24/7 na tiba ya viungo.', 'Hôpital de Nizwa — urgences 24/7 et kinésithérapie.', 'Klinikum Nizwa — 24/7 Notaufnahme & Physiotherapie.') }
+  ];
 
   const DIR_CATS = {
     gyms:    { n: L5('نوادي النساء', 'Ladies Gyms', 'Gym za Wanawake', 'Salles femmes', 'Frauenstudios'), items: [
@@ -3122,7 +3817,16 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   const ACC_KEY = 'nabd-acct-v2';
   const LOGO_KEY = 'nabd-custom-logo-v2';
   const PREFS_KEY = 'nabd-ui-prefs-v2';
-  const SHARE_URL = 'https://claude.ai/artifact/Hg5kYVfu447xFxHDXVQnXG';
+  const SHARE_URL = 'https://nabd-wellness.vercel.app';
+  function getLiveShareUrl() {
+    try {
+      const { protocol, hostname, origin, pathname } = window.location;
+      if (/^https?:$/.test(protocol) && hostname && !/^(localhost|127\.0\.0\.1)$/i.test(hostname)) {
+        return origin + pathname.replace(/\/index\.html$/, '/');
+      }
+    } catch (e) {}
+    return SHARE_URL;
+  }
 
   const uiPrefs = Object.assign({ mode: 'light', palette: 'rose', motion: 'on' }, readLS(PREFS_KEY, {}));
   function applyPrefs() {
@@ -3198,6 +3902,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   let curPage = 'home', curSub = {};
   let navBusy = false;
   let curAdv = 'coach', advChat = {}, curLibPart = 'legs', curDirCat = 'gyms', editingCard = false;
+  let curClinicFilter = 'all', userGeo = null, gpsStatus = '';
+  let moveViewMode = {};
   let planTimer = null, playerTimer = null, ecgTimer = null;
   let btState = { dev: null, vals: [], sim: false, msg: '' };
 
@@ -3415,6 +4121,19 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   }
 
   function updateTopbarButtons() {
+    const qrLabel = t('qrBtn');
+    const qqr = $('quickQrBtn');
+    if (qqr) {
+      qqr.innerHTML = `${ico('qrcode', 'i-sm')}<span>${qrLabel}</span>`;
+      qqr.setAttribute('aria-label', t('qrTitle'));
+      qqr.title = t('qrTitle');
+    }
+    const fqr = $('floatingQrBtn');
+    if (fqr) {
+      fqr.innerHTML = `${ico('qrcode', 'i-sm')}<span>${qrLabel}</span>`;
+      fqr.setAttribute('aria-label', t('qrTitle'));
+      fqr.title = t('qrTitle');
+    }
     const ql = $('quickLangBtn');
     if (ql) ql.innerHTML = `${ico('globe', 'i-sm')}<span>${LANG_META[curLang].short}</span>`;
     const qt = $('quickThemeBtn');
@@ -3592,6 +4311,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         </div>
 
         <div class="stack anim-item" style="--i:5">
+          <button type="button" class="feat-card" data-go-page="explore" data-go-sub="clinics">
+            <span class="feat-meta"><b>${t('clinicsTitle')}</b><small>${t('clinicsSub')}</small></span>
+            <span class="feat-art" style="color:var(--primary)">${ico('hospital', 'i-xl')}</span>
+          </button>
           <button type="button" class="feat-card" data-go-page="explore" data-go-sub="weather">
             <span class="feat-meta"><b>${pickL(WX_INFO[wx.c].title)}</b><small>${pickL(WX_INFO[wx.c].tip)}</small></span>
             <span class="feat-art">${weatherArtSVG(wx.c)}</span>
@@ -3760,24 +4483,39 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   };
 
   /* --- PAGE 3: STUDIO & LIBRARY --- */
+  function renderStepList(steps) {
+    if (!steps || !steps.length) return '';
+    return `<ol class="ex-steps">${steps.map((s, idx) => `<li><span class="st-n">${idx + 1}</span><span>${pickL(s)}</span></li>`).join('')}</ol>`;
+  }
+
   PAGE_RENDERERS.studio = () => {
     const sub = curSub.studio || 'illustrated';
     const header = pageHero('dumbbell', t('studioTitle'), t('studioSub')) +
       renderSubTabs('studio', [['illustrated', t('tabIllustrated')], ['library', t('tabLibrary')]], sub);
 
     if (sub === 'illustrated') {
-      return header + `<div class="grid-2">${MOVES.map((m, i) => `
+      return header + `<div class="grid-2">${MOVES.map((m, i) => {
+        const showPhoto = moveViewMode['m_' + m.id] === 'photo';
+        return `
         <div class="pose-card anim-item" style="--i:${i}">
-          <div class="pose-stage">${exerciseFigureSVG(m.id)}</div>
+          <div class="pose-stage">
+            ${showPhoto ? exerciseFigureSVG(m.id) : `<div class="motion-stage" data-mstage="m_${m.id}">${exerciseMotionSVG(m.id)}</div>`}
+            <div class="stage-bar">
+              ${showPhoto ? '<span></span>' : `<button type="button" class="stage-pill" data-pause-stage="m_${m.id}" aria-label="${t('pause')}">${ico('pause', 'i-sm')}</button>`}
+              <button type="button" class="stage-pill" data-toggle-view="m_${m.id}">${ico(showPhoto ? 'play' : 'image', 'i-sm')}<span>${showPhoto ? t('viewAnim') : t('viewPhoto')}</span></button>
+            </div>
+          </div>
           <div>
             <h3>${pickL(m.name)}</h3>
-            <p class="muted">${pickL(m.desc)}</p>
-            <div class="row" style="margin-top:10px">
+            <p class="muted" style="margin-bottom:4px">${pickL(m.desc)}</p>
+            ${renderStepList(m.steps)}
+            <div class="row" style="margin-top:12px">
               <span class="badge badge-primary">${pickL(m.rep)}</span>
               <button type="button" class="btn-soft btn-sm" data-play-move="${i}">${ico('play', 'i-sm')}<span>${t('tryPlayer')}</span></button>
             </div>
           </div>
-        </div>`).join('')}</div>`;
+        </div>`;
+      }).join('')}</div>`;
     }
 
     const saved = S.mine || [];
@@ -3790,12 +4528,27 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         ${saved.length ? `<div class="chips" style="margin-top:8px">${saved.map((id) => `<span class="badge badge-primary">${pickL(MOVES[id]?.name || '')}</span>`).join('')}</div>` : `<p class="muted-xs">${t('addExHint')}</p>`}
       </div>
       <div class="chips anim-item" style="--i:1;margin:16px 0">${Object.entries(LIB_PARTS).map(([k, v]) => `<button type="button" class="chip" data-lpart="${k}" aria-pressed="${k === curLibPart}">${pickL(v.name)}</button>`).join('')}</div>
-      <div class="grid-auto" style="margin-bottom:20px">${partObj.items.map(([n, how, beg, adv, c], i) => {
-        const risky = isRisky(c);
-        return `<div class="card ${risky ? 'card-warn' : ''} anim-item" style="--i:${i}">
-          <h3>${pickL(n)}</h3>
-          <p class="muted">${pickL(how)}</p>
-          ${risky ? `<p class="badge badge-warn">${t('avoidBeforeDoc')}</p>` : `<p style="font-size:0.86rem"><strong>${t('begLbl')}:</strong> ${pickL(beg)}<br><strong>${t('advLbl')}:</strong> ${pickL(adv)}</p>`}
+      <div class="grid-2" style="margin-bottom:20px">${partObj.items.map((item, i) => {
+        const risky = isRisky(item.c);
+        const key = `lib_${curLibPart}_${i}`;
+        const showPhoto = item.photo && moveViewMode[key] === 'photo';
+        return `<div class="card lib-card ${risky ? 'card-warn' : ''} anim-item" style="--i:${i}">
+          <div class="lib-stage">
+            ${showPhoto ? exerciseFigureSVG(item.photo) : `<div class="motion-stage" data-mstage="${key}">${exerciseMotionSVG(item.motion)}</div>`}
+            <div class="stage-bar">
+              ${showPhoto ? '<span></span>' : `<button type="button" class="stage-pill" data-pause-stage="${key}" aria-label="${t('pause')}">${ico('pause', 'i-sm')}</button>`}
+              ${item.photo ? `<button type="button" class="stage-pill" data-toggle-view="${key}">${ico(showPhoto ? 'play' : 'image', 'i-sm')}<span>${showPhoto ? t('viewAnim') : t('viewPhoto')}</span></button>` : `<span class="stage-pill">${ico('sparkles', 'i-sm')}<span>${t('viewAnim')}</span></span>`}
+            </div>
+          </div>
+          <div>
+            <div class="row-between" style="gap:8px;margin-bottom:4px">
+              <h3 style="margin:0">${pickL(item.n)}</h3>
+              <button type="button" class="btn-soft btn-sm" data-play-lib="${curLibPart}:${i}">${ico('play', 'i-sm')}<span>${t('practiceBtn')}</span></button>
+            </div>
+            <p class="muted" style="margin-bottom:4px">${pickL(item.how)}</p>
+            ${renderStepList(item.steps)}
+            ${risky ? `<p class="badge badge-warn" style="margin-top:10px">${t('avoidBeforeDoc')}</p>` : `<p style="font-size:0.84rem;margin-top:10px;color:var(--muted)"><strong>${t('begLbl')}:</strong> ${pickL(item.beg)} · <strong>${t('advLbl')}:</strong> ${pickL(item.adv)}</p>`}
+          </div>
         </div>`;
       }).join('')}</div>
       <h3 style="margin-bottom:10px">${t('healthGuideTitle')}</h3>
@@ -3803,6 +4556,23 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   };
   PAGE_BINDERS.studio = (el) => {
     el.querySelectorAll('[data-play-move]').forEach((b) => b.onclick = () => openGuidedPlayer(10, +b.dataset.playMove));
+    el.querySelectorAll('[data-play-lib]').forEach((b) => b.onclick = () => {
+      const [part, idx] = b.dataset.playLib.split(':');
+      const item = LIB_PARTS[part]?.items[+idx];
+      if (item) openGuidedPlayer(5, 0, [{ id: item.motion, photo: item.photo, name: item.n, desc: item.how, steps: item.steps }]);
+    });
+    el.querySelectorAll('[data-toggle-view]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.toggleView;
+      moveViewMode[k] = moveViewMode[k] === 'photo' ? 'anim' : 'photo';
+      renderCurrentPage(false);
+    });
+    el.querySelectorAll('[data-pause-stage]').forEach((b) => b.onclick = () => {
+      const st = el.querySelector(`[data-mstage="${b.dataset.pauseStage}"]`);
+      if (!st) return;
+      const paused = st.classList.toggle('is-paused');
+      b.innerHTML = ico(paused ? 'play' : 'pause', 'i-sm');
+      b.setAttribute('aria-label', t(paused ? 'resume' : 'pause'));
+    });
     el.querySelectorAll('[data-lpart]').forEach((b) => b.onclick = () => { curLibPart = b.dataset.lpart; renderCurrentPage(false); });
   };
 
@@ -4002,7 +4772,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     });
   };
 
-  /* --- PAGE 7: EXPLORE OMAN --- */
+  /* --- PAGE 7: EXPLORE OMAN (WEATHER, NEAREST CLINICS, DIRECTORY, EVENTS) --- */
   function getWxNow() {
     const saved = readLS('nabd-wx-v2');
     if (saved && saved.d === todayKey() && saved.g === S.gov && WX_INFO[saved.c]) return saved;
@@ -4015,11 +4785,82 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     return EVENTS_2027.filter((e) => e[1] >= d);
   }
   const gmap = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371, rad = (d) => (d * Math.PI) / 180;
+    const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
 
   PAGE_RENDERERS.explore = () => {
-    const sub = curSub.explore || 'weather';
+    const sub = curSub.explore || 'clinics';
     const header = pageHero('compass', t('exploreTitle'), t('exploreSub')) +
-      renderSubTabs('explore', [['weather', t('tabWeather')], ['guide', t('tabGuide')], ['events', t('tabEvents')]], sub);
+      renderSubTabs('explore', [['clinics', t('tabClinics')], ['weather', t('tabWeather')], ['guide', t('tabGuide')], ['events', t('tabEvents')]], sub);
+
+    if (sub === 'clinics') {
+      const origin = userGeo ? [userGeo.lat, userGeo.lng] : AREAS_GEO[S.area] || AREAS_GEO['القرم'];
+      const filtered = CLINICS_OMAN.filter((c) => curClinicFilter === 'all' || c.tags.includes(curClinicFilter));
+      const ranked = filtered.map((c) => ({
+        ...c,
+        km: origin ? haversineKm(origin[0], origin[1], c.lat, c.lng) : null
+      })).sort((a, b) => (a.km ?? 9999) - (b.km ?? 9999));
+
+      const liveMapsHref = userGeo
+        ? `https://www.google.com/maps/search/clinic+hospital/@${userGeo.lat},${userGeo.lng},14z`
+        : gmap('clinic OR hospital near ' + (S.area || 'Muscat') + ' Oman');
+      const dirHref = (c) => userGeo
+        ? `https://www.google.com/maps/dir/?api=1&origin=${userGeo.lat},${userGeo.lng}&destination=${c.lat},${c.lng}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+      const tagMap = { women: t('filterWomen'), physio: t('filterPhysio'), emergency: t('filter247') };
+
+      return header + `
+        <div class="emergency-strip anim-item" style="--i:0">
+          <div><b>${ico('phone', 'i-sm')} ${t('emgBanner')}</b></div>
+          <a class="btn btn-sm" style="background:var(--danger);color:#fff;border-color:transparent" href="tel:9999">${ico('phone', 'i-sm')}<span>9999</span></a>
+        </div>
+
+        <div class="card anim-item" style="--i:1;margin-bottom:14px">
+          <div class="row-between" style="gap:12px;margin-bottom:12px">
+            <div>
+              <h3 style="margin:0 0 4px">${t('clinicsTitle')}</h3>
+              <p class="muted-xs" style="margin:0">${gpsStatus || (userGeo ? t('gpsActive') : t('clinicsSub'))}</p>
+            </div>
+            <div class="row">
+              <button type="button" class="btn-primary btn-sm" id="clinicGpsBtn">${ico('navigation', 'i-sm')}<span>${t('useGpsBtn')}</span></button>
+              <a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="${liveMapsHref}">${ico('map-pin', 'i-sm')}<span>${t('liveMapsClinic')}</span></a>
+            </div>
+          </div>
+          <div class="row-between" style="gap:12px">
+            <label class="field" style="max-width:260px;flex:1;margin:0">
+              <span>${t('sortByArea')}</span>
+              <select id="clinicAreaSel">${Object.keys(AREAS_GEO).map((a) => `<option value="${a}" ${a === S.area ? 'selected' : ''}>${a}</option>`).join('')}</select>
+            </label>
+            <div class="chips" style="align-self:flex-end">
+              ${[['all', 'filterAll'], ['women', 'filterWomen'], ['physio', 'filterPhysio'], ['emergency', 'filter247']].map(([k, lk]) => `<button type="button" class="chip" data-cfilt="${k}" aria-pressed="${curClinicFilter === k}">${t(lk)}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">${ranked.map((c, i) => `
+          <div class="card clinic-card ${i === 0 ? 'is-nearest' : ''} anim-item" style="--i:${i}">
+            <div class="row-between" style="gap:8px;align-items:flex-start">
+              <div>
+                ${i === 0 ? `<span class="badge badge-ok" style="margin-bottom:6px">${ico('sparkles', 'i-sm')} ${t('nearestBadge')}</span>` : ''}
+                <h3 style="margin:0">${pickL(c.name)}</h3>
+              </div>
+              ${c.km != null ? `<span class="badge badge-primary num">${c.km < 1 ? '< 1 km' : t('approxDist', { km: c.km < 10 ? c.km.toFixed(1) : Math.round(c.km) })}</span>` : ''}
+            </div>
+            <div class="clinic-tags">
+              <span class="badge">${esc(c.area)}</span>
+              ${c.tags.map((tg) => `<span class="badge ${tg === 'emergency' ? 'badge-warn' : 'badge-info'}">${tagMap[tg] || tg}</span>`).join('')}
+            </div>
+            <p class="muted" style="margin-bottom:12px">${pickL(c.desc)}</p>
+            <div class="row">
+              <a class="btn btn-primary btn-sm" href="tel:${esc(c.tel)}">${ico('phone', 'i-sm')}<span>${t('callNow')} · <bdi dir="ltr">${esc(c.telDisp)}</bdi></span></a>
+              <a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="${dirHref(c)}">${ico('navigation', 'i-sm')}<span>${t('directions')}</span></a>
+            </div>
+          </div>`).join('')}</div>`;
+    }
 
     if (sub === 'weather') {
       const wx = getWxNow(), info = WX_INFO[wx.c], gObj = GOVS[S.gov] || GOVS.muscat;
@@ -4056,7 +4897,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     const base = AREAS_GEO[S.area];
     const calcKm = (area) => {
       const b = AREAS_GEO[area]; if (!base || !b) return null;
-      return Math.hypot((base[0] - b[0]) * 111, (base[1] - b[1]) * 102);
+      return haversineKm(base[0], base[1], b[0], b[1]);
     };
     const sorted = cat.items.map((r) => [...r, calcKm(r[1])]).sort((x, y) => (x[5] ?? 999) - (y[5] ?? 999));
 
@@ -4074,6 +4915,17 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         </div>`).join('')}</div>`;
   };
   PAGE_BINDERS.explore = (el) => {
+    $('clinicGpsBtn')?.addEventListener('click', () => {
+      if (!navigator.geolocation) { gpsStatus = t('gpsDenied'); renderCurrentPage(false); return; }
+      gpsStatus = t('gpsLocating'); renderCurrentPage(false);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { userGeo = { lat: pos.coords.latitude, lng: pos.coords.longitude }; gpsStatus = t('gpsActive'); toast(t('gpsActive')); renderCurrentPage(false); },
+        () => { gpsStatus = t('gpsDenied'); renderCurrentPage(false); },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+    $('clinicAreaSel')?.addEventListener('change', (e) => { userGeo = null; gpsStatus = ''; S.area = e.target.value; saveState(); renderCurrentPage(false); });
+    el.querySelectorAll('[data-cfilt]').forEach((b) => b.onclick = () => { curClinicFilter = b.dataset.cfilt; renderCurrentPage(false); });
     el.querySelectorAll('[data-wx]').forEach((b) => b.onclick = () => { writeLS('nabd-wx-v2', { d: todayKey(), g: S.gov, c: b.dataset.wx, how: 'me' }); renderCurrentPage(false); });
     $('exGov')?.addEventListener('change', (e) => { S.gov = e.target.value; S.area = GOVS[S.gov].a[0]; saveState(); renderCurrentPage(false); });
     $('exArea')?.addEventListener('change', (e) => { S.area = e.target.value; saveState(); });
@@ -4361,7 +5213,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     $('setMotionSwitch').onchange = (e) => { uiPrefs.motion = e.target.checked ? 'on' : 'reduced'; applyPrefs(); };
     $('replayOnbBtn').onclick = () => openOnboarding(0);
     $('replayLoaderBtn').onclick = () => playBootLoader(1500);
-    $('copyShareBtn').onclick = () => { navigator.clipboard?.writeText(SHARE_URL).catch(() => {}); toast(t('copied')); };
+    $('copyShareBtn').onclick = () => { navigator.clipboard?.writeText(getLiveShareUrl()).catch(() => {}); toast(t('copied')); };
     $('signOutSetBtn').onclick = () => signOut();
     $('setFbForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -4387,8 +5239,37 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   }
 
   /* ========================================================================
-     7. MODALS: CHECK-IN, GUIDED WORKOUT PLAYER, ONBOARDING, SPLASH & LOADER
+     7. MODALS: CHECK-IN, GUIDED WORKOUT PLAYER, QR CODE, ONBOARDING & SPLASH
      ======================================================================== */
+  function openQrModal() {
+    const m = $('qrModal'); m.hidden = false;
+    let kiosk = false;
+    const url = getLiveShareUrl();
+    const draw = () => {
+      m.innerHTML = `<div class="modal-card qr-card ${kiosk ? 'is-kiosk' : ''}">
+        <div class="row-between" style="margin-bottom:8px">
+          <div class="row" style="gap:8px">
+            <span style="width:28px;height:26px;display:block;flex:none">${nabdLogoSVG()}</span>
+            <h3 style="margin:0">${t('qrTitle')}</h3>
+          </div>
+          <button type="button" class="btn-icon btn-ghost" id="qrX" aria-label="${t('cancel')}">${ico('x')}</button>
+        </div>
+        <p class="muted-xs" style="margin:0 0 6px">${t('qrSub')}</p>
+        <div class="qr-frame">${makeQrSVG(url)}</div>
+        <div class="qr-url-pill" dir="ltr">${ico('globe', 'i-sm')}<span>${esc(url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span></div>
+        <div class="row" style="justify-content:center">
+          <button type="button" class="btn-primary btn-sm" id="qrCopyBtn">${ico('copy', 'i-sm')}<span>${t('copyLink')}</span></button>
+          <button type="button" class="btn-soft btn-sm" id="qrKioskBtn">${ico('maximize', 'i-sm')}<span>${kiosk ? t('qrNormal') : t('qrKiosk')}</span></button>
+        </div>
+      </div>`;
+      $('qrX').onclick = () => { m.hidden = true; };
+      m.onclick = (e) => { if (e.target === m) m.hidden = true; };
+      $('qrCopyBtn').onclick = () => { navigator.clipboard?.writeText(url).catch(() => {}); toast(t('copied')); };
+      $('qrKioskBtn').onclick = () => { kiosk = !kiosk; draw(); };
+    };
+    draw();
+  }
+
   function openCheckin() {
     let v = '', feel = '', why = '';
     const m = $('checkinModal'); m.hidden = false;
@@ -4416,38 +5297,48 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     draw();
   }
 
-  function openGuidedPlayer(totalMins = 10, startIdx = 0) {
+  function openGuidedPlayer(totalMins = 10, startIdx = 0, customList = null) {
+    const list = customList && customList.length ? customList : MOVES;
     const m = $('playerModal'); m.hidden = false;
-    let idx = startIdx % MOVES.length, paused = false;
-    const each = Math.max(20, Math.round((totalMins * 60) / MOVES.length));
+    let idx = startIdx % list.length, paused = false, showPhoto = false;
+    const each = Math.max(20, Math.round((totalMins * 60) / Math.max(list.length, 3)));
     let left = each;
     clearInterval(playerTimer);
     const draw = () => {
-      const mv = MOVES[idx], pct = ((idx + 1) / MOVES.length) * 100;
+      const mv = list[idx], pct = ((idx + 1) / list.length) * 100;
       const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      const photoKey = mv.photo || (IMG_ASSETS['pose_' + mv.id] ? mv.id : null);
+      const figHTML = (showPhoto && photoKey)
+        ? exerciseFigureSVG(photoKey)
+        : `<div class="motion-stage ${paused ? 'is-paused' : ''}">${exerciseMotionSVG(mv.id)}</div>`;
       m.innerHTML = `<div class="player-inner">
         <div class="row-between">
           <button type="button" class="btn-icon btn-ghost" id="plClose">${ico('x')}</button>
           <div class="ob-prog"><i style="width:${pct}%"></i></div>
-          <span class="badge badge-primary num">${idx + 1} / ${MOVES.length}</span>
+          <span class="badge badge-primary num">${idx + 1} / ${list.length}</span>
         </div>
         <div style="text-align:center">
-          <div class="player-fig">${exerciseFigureSVG(mv.id)}</div>
-          <h2 style="margin-top:16px">${pickL(mv.name)}</h2>
-          <p class="muted">${pickL(mv.desc)}</p>
-          <div style="font-family:var(--font-display);font-size:3rem;font-weight:800;color:var(--primary);margin:10px 0" class="num" id="plClock">${clock}</div>
+          <div class="player-fig">
+            ${figHTML}
+            ${photoKey ? `<div class="stage-bar"><span></span><button type="button" class="stage-pill" id="plToggleView">${ico(showPhoto ? 'play' : 'image', 'i-sm')}<span>${showPhoto ? t('viewAnim') : t('viewPhoto')}</span></button></div>` : ''}
+          </div>
+          <h2 style="margin-top:14px">${pickL(mv.name)}</h2>
+          <p class="muted" style="margin-bottom:6px">${pickL(mv.desc)}</p>
+          ${mv.steps ? `<div class="card card-soft" style="text-align:start;padding:12px 14px;margin:8px auto 6px;max-width:440px">${renderStepList(mv.steps)}</div>` : ''}
+          <div style="font-family:var(--font-display);font-size:2.6rem;font-weight:800;color:var(--primary);margin:6px 0" class="num" id="plClock">${clock}</div>
           <p class="muted-xs">${t('plStopTip')}</p>
         </div>
         <div class="row" style="justify-content:center">
           <button type="button" class="btn-soft" id="plPause">${ico(paused ? 'play' : 'pause', 'i-sm')}<span>${t(paused ? 'resume' : 'pause')}</span></button>
-          <button type="button" class="btn-primary btn-lg" id="plNext">${idx + 1 < MOVES.length ? t('plNext') : t('plFinish')}</button>
+          <button type="button" class="btn-primary btn-lg" id="plNext">${idx + 1 < list.length ? t('plNext') : t('plFinish')}</button>
         </div>
       </div>`;
       $('plClose').onclick = () => { clearInterval(playerTimer); m.hidden = true; };
       $('plPause').onclick = () => { paused = !paused; draw(); };
+      $('plToggleView')?.addEventListener('click', () => { showPhoto = !showPhoto; draw(); });
       $('plNext').onclick = () => {
-        if (idx + 1 < MOVES.length) { idx++; left = each; draw(); }
-        else { clearInterval(playerTimer); m.hidden = true; burstConfetti(); if (audioPrefs.chime) AudioStudio.playChime(); openCheckin(); }
+        if (idx + 1 < list.length) { idx++; left = each; showPhoto = false; draw(); }
+        else { clearInterval(playerTimer); m.hidden = true; burstConfetti(); if (audioPrefs.chime) AudioStudio.playChime(); if (!customList) openCheckin(); }
       };
     };
     draw();
@@ -4494,7 +5385,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     const existing = readLS(ACC_KEY);
     const el = $('authScreen');
     el.innerHTML = `<div class="auth-card anim-item">
-      <div class="auth-head"><div>${nabdLogoSVG()}</div><h2>${existing ? t('authLoginTitle') : t('authCreateTitle')}</h2><p class="muted-xs">${t('authNote')}</p></div>
+      <div class="auth-head"><div class="auth-logo">${nabdLogoSVG()}</div><h2>${existing ? t('authLoginTitle') : t('authCreateTitle')}</h2><p class="muted-xs">${t('authNote')}</p></div>
       <form id="authForm" class="stack" style="gap:12px">
         <label class="field"><span>${t('authName')}</span><input id="aName" type="text" value="${existing ? esc(existing.name) : ''}" autocomplete="username"></label>
         <label class="field"><span>${t('authPw')}</span><input id="aPw" type="password" autocomplete="current-password"></label>
@@ -4543,7 +5434,9 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 
   function enterApp() {
     $('authScreen').hidden = true;
+    $('floatingQrBtn').hidden = true;
     $('appShell').hidden = false;
+    $('bottomNav').hidden = false;
     curPage = S.ok ? 'home' : 'profile';
     renderNavShell();
     renderCurrentPage(true);
@@ -4553,7 +5446,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     stopSim(); clearInterval(planTimer);
     demo = false; acct = null; cryptoKey = null; S = freshState();
     $('appShell').hidden = true; $('fabCheckin').hidden = true;
+    $('bottomNav').hidden = true;
     $('authScreen').hidden = false;
+    $('floatingQrBtn').hidden = false;
+    updateTopbarButtons();
     renderAuth();
   }
 
@@ -4568,6 +5464,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       `<button type="button" data-sl="${l.code}" aria-pressed="${curLang === l.code}">${l.label}</button>`
     ).join('');
     $('splashLangs').querySelectorAll('[data-sl]').forEach((b) => b.onclick = () => setLang(b.dataset.sl));
+    updateTopbarButtons();
   }
 
   function dismissSplash(withMusic) {
@@ -4603,6 +5500,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   $('drawerOpenBtn').onclick = openDrawer;
   $('drawerCloseBtn').onclick = closeDrawer;
   $('drawerScrim').onclick = closeDrawer;
+  $('quickQrBtn').onclick = openQrModal;
+  $('floatingQrBtn').onclick = openQrModal;
   $('quickThemeBtn').onclick = () => { uiPrefs.mode = uiPrefs.mode === 'dark' ? 'light' : 'dark'; applyPrefs(); toast(uiPrefs.mode === 'dark' ? t('darkMode') : t('lightMode')); };
   $('quickMusicBtn').onclick = () => { AudioStudio.toggle(); toast(audioPrefs.on ? t('musicOn') : t('musicMuted')); };
   $('quickLangBtn').onclick = () => {
@@ -4616,6 +5515,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   $('splashStartQuiet').onclick = () => dismissSplash(false);
   document.querySelectorAll('.brand-lockup, .mobile-brand').forEach((el) => el.onclick = () => go('home'));
   window.addEventListener('resize', alignTabIndicators);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('qrModal').hidden = true; $('checkinModal').hidden = true; } });
 
   /* Boot Sequence */
   applyPrefs();

@@ -1568,7 +1568,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     <main class="stage-wrap">
       <div id="demoBanner" class="card card-tip row-between" hidden style="margin-bottom:16px;padding:12px 18px">
         <span id="demoBannerText" style="font-size:0.9rem;font-weight:500"></span>
-        <button type="button" class="btn-sm" id="demoExitBtn"></button>
+        <div class="row" style="gap:8px">
+          <button type="button" class="btn-primary btn-sm" id="demoQuizBtn"></button>
+          <button type="button" class="btn-sm" id="demoExitBtn"></button>
+        </div>
       </div>
       <div id="pageStage"></div>
       <footer class="page-footer" id="appFooter"></footer>
@@ -4200,6 +4203,11 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     $('demoBanner').hidden = !demo;
     $('demoBannerText').textContent = t('demoBanner');
     $('demoExitBtn').textContent = t('exitDemo');
+    const dqb = $('demoQuizBtn');
+    if (dqb) {
+      dqb.textContent = pickL(L5('ابدئي الاستبيان الصحي', 'Take Questionnaire', 'Jaza Dodoso la Afya', 'Faire le questionnaire', 'Fragebogen starten'));
+      dqb.onclick = () => openOnboarding(0);
+    }
     $('appFooter').textContent = t('footer');
     $('drawerOpenBtn').innerHTML = ico('menu');
     $('drawerCloseBtn').innerHTML = ico('x');
@@ -5319,6 +5327,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
         <p class="muted">${flags.length ? flags.join(' · ') : t('noFlags')}</p>
         <div class="row" style="margin-top:16px">
           <button type="button" class="btn-primary btn-sm" id="editCardBtn">${ico('edit', 'i-sm')}<span>${t('edit')}</span></button>
+          <button type="button" class="btn-soft btn-sm" id="profQuizBtn">${ico('sparkles', 'i-sm')}<span>${pickL(L5('الاستبيان الصحي', 'Health Questionnaire', 'Dodoso la Afya', 'Questionnaire santé', 'Gesundheitsfragebogen'))}</span></button>
           <button type="button" class="btn-sm" onclick="window.print()">${ico('download', 'i-sm')}<span>${t('dlPdf')}</span></button>
         </div>
       </div>`;
@@ -5344,6 +5353,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   };
   PAGE_BINDERS.profile = (el) => {
     $('editCardBtn')?.addEventListener('click', () => { editingCard = true; renderCurrentPage(false); });
+    $('profQuizBtn')?.addEventListener('click', () => openOnboarding(0));
     $('cancelEditCard')?.addEventListener('click', () => { editingCard = false; renderCurrentPage(false); });
     $('btSimBtn')?.addEventListener('click', () => { btState.sim ? stopSim() : startSim(); renderCurrentPage(false); });
     if (btState.sim) startSim();
@@ -5589,34 +5599,111 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     }, 1000);
   }
 
-  /* Onboarding Wizard */
-  const OB_STEPS = ['goal', 'mins', 'theme', 'ready'];
+  /* Full Health & Fitness Questionnaire Wizard */
+  const OB_STEPS = ['basics', 'fitness', 'goal', 'safety', 'theme', 'ready'];
   function openOnboarding(n = 0) {
     const el = $('onb'); el.hidden = false;
-    const stepKey = OB_STEPS[n] || 'goal';
+    S.p = S.p || {};
+    const p = S.p;
+    const stepKey = OB_STEPS[n] || 'basics';
     const pct = Math.round(((n + 1) / OB_STEPS.length) * 100);
     let inner = '';
-    if (stepKey === 'goal') {
+
+    if (stepKey === 'basics') {
+      inner = `
+        <h2>${pickL(L5('أخبرينا عنكِ أولاً', 'Tell us about yourself', 'Tuambie kuhusu wewe', 'Parlez-nous de vous', 'Erzähl uns kurz von dir'))}</h2>
+        <p class="muted">${pickL(L5('تُستخدم هذه البيانات لتخصيص التمارين والسعرات بدقة وأمان.', 'Used to personalize your workouts and daily calorie targets safely.', 'Hutumika kubinafsisha mazoezi na lishe yako kwa usalama.', 'Utilisé pour personnaliser vos séances et objectifs en toute sécurité.', 'Wird genutzt, um dein Training und deine Ziele sicher anzupassen.'))}</p>
+        <div class="fields-grid" style="text-align:start;margin-top:14px">
+          <label class="field"><span>${t('cardAge')}</span><input id="qAge" type="number" min="14" max="90" placeholder="32" value="${esc(p.age || '')}"></label>
+          <label class="field"><span>${t('cardWeight')}</span><input id="qWeight" type="number" min="30" max="250" step="0.1" placeholder="68" value="${esc(p.weight || '')}"></label>
+          <label class="field"><span>${t('cardHeight')}</span><input id="qHeight" type="number" min="120" max="210" placeholder="160" value="${esc(p.height || '')}"></label>
+          <label class="field"><span>${t('cardWaist')}</span><input id="qWaist" type="number" min="40" max="200" placeholder="82" value="${esc(p.waist || '')}"></label>
+          <label class="field"><span>${t('cardKids')}</span><input id="qKids" type="number" min="0" max="15" value="${esc(p.kids ?? 0)}"></label>
+        </div>`;
+    } else if (stepKey === 'fitness') {
+      inner = `
+        <h2>${pickL(L5('مستوى نشاطكِ ووقتكِ', 'Your activity & schedule', 'Kiwango chako cha mazoezi', 'Votre niveau et votre temps', 'Dein Aktivitätslevel & Zeit'))}</h2>
+        <p class="muted">${t('obMinsP')}</p>
+        <div class="fields-grid" style="text-align:start;margin:12px 0 14px">
+          <label class="field"><span>${t('cardLevel')}</span><select id="qLevel">${LEVEL_OPTS.map((l, i) => `<option value="${i}" ${String(p.level ?? '0') === String(i) ? 'selected' : ''}>${pickL(l)}</option>`).join('')}</select></label>
+          <label class="field"><span>${t('cardPlace')}</span><select id="qPlace"><option value="home" ${p.place !== 'gym' ? 'selected' : ''}>${t('placeHome')}</option><option value="gym" ${p.place === 'gym' ? 'selected' : ''}>${t('placeGym')}</option></select></label>
+        </div>
+        <div class="ob-opts">${[10, 15, 20, 30, 45].map((m) => `<button type="button" class="ob-opt" data-om="${m}" aria-pressed="${+(S.mins || 15) === m}">${m} ${t('minUnit')}</button>`).join('')}</div>`;
+    } else if (stepKey === 'goal') {
       inner = `<h2>${t('obGoalH')}</h2><p class="muted">${t('obGoalP')}</p><div class="ob-opts">${['general', 'weight', 'strength', 'flex'].map((g) => `<button type="button" class="ob-opt" data-og="${g}" aria-pressed="${S.goalT === g}">${t('goal_' + g)}</button>`).join('')}</div>`;
-    } else if (stepKey === 'mins') {
-      inner = `<h2>${t('obMinsH')}</h2><p class="muted">${t('obMinsP')}</p><div class="ob-opts">${[10, 15, 20, 30, 45].map((m) => `<button type="button" class="ob-opt" data-om="${m}" aria-pressed="${+(S.mins || 15) === m}">${m} ${t('minUnit')}</button>`).join('')}</div>`;
+    } else if (stepKey === 'safety') {
+      inner = `
+        <h2>${pickL(L5('استبيان السلامة الصحية', 'Health & Safety Check', 'Ukaguzi wa Usalama wa Afya', 'Bilan sécurité santé', 'Gesundheits- & Sicherheitscheck'))}</h2>
+        <p class="muted">${pickL(L5('اختاري أي حالة تنطبق عليكِ لنعدّل التمارين تلقائياً لحمايتكِ (اتركيها فارغة إن لم تنطبق).', 'Select any that apply so we automatically adapt exercises for your safety (leave blank if none).', 'Chagua yoyote inayokuhusu ili tubadilishe mazoezi kwa usalama wako.', 'Cochez ce qui s’applique afin d’adapter vos exercices en sécurité.', 'Wähle Zutreffendes aus, damit wir Übungen sicher anpassen.'))}</p>
+        <div style="text-align:start;margin-top:12px">
+          <h4 style="margin:0 0 8px;color:var(--danger)">${t('redFlagsH')}</h4>
+          <div class="checks-grid" style="margin-bottom:14px">${Object.entries(RED_FLAGS).map(([k, v]) => `<label class="check-item"><input type="checkbox" data-qflag="${k}" ${hasFlag(k) ? 'checked' : ''}><span>${pickL(v)}</span></label>`).join('')}</div>
+          <h4 style="margin:0 0 8px">${t('condsH')}</h4>
+          <div class="checks-grid">${Object.entries(CONDS).map(([k, v]) => `<label class="check-item"><input type="checkbox" data-qflag="${k}" ${hasFlag(k) ? 'checked' : ''}><span>${pickL(v)}</span></label>`).join('')}</div>
+        </div>`;
     } else if (stepKey === 'theme') {
       inner = `<h2>${t('obThemeH')}</h2><p class="muted">${t('obThemeP')}</p>
         <div class="palette-grid">${[['rose', 'pal_rose', ['#D93B6A', '#E38548']], ['oasis', 'pal_oasis', ['#0D7A72', '#D99B38']], ['zanzibar', 'pal_zanzibar', ['#D4533B', '#1B8E9E']]].map(([id, lk, cs]) => `<button type="button" class="pal-card" data-op="${id}" aria-pressed="${uiPrefs.palette === id}"><span class="pal-swatches">${cs.map((c) => `<i style="background:${c}"></i>`).join('')}</span><strong>${t(lk)}</strong></button>`).join('')}</div>
         <div class="setting-row" style="justify-content:center;gap:14px;border:0;margin-top:8px"><b>${t('darkMode')}</b><label class="switch"><input type="checkbox" id="obDark" ${uiPrefs.mode === 'dark' ? 'checked' : ''}><span class="track"></span><span class="thumb"></span></label></div>`;
     } else {
-      inner = `<div style="max-width:300px;margin:0 auto">${heroGroupSVG()}</div><h2>${t('obReadyH')}</h2><p class="muted">${t('obReadyP')}</p>`;
+      const flagCnt = activeRed().length + Object.keys(CONDS).filter(hasFlag).length;
+      inner = `<div style="max-width:260px;margin:0 auto">${heroGroupSVG()}</div>
+        <h2>${t('obReadyH')}</h2>
+        <p class="muted">${t('obReadyP')}</p>
+        <div class="chips" style="justify-content:center;margin-top:12px">
+          <span class="badge badge-primary">${t('goal_' + (S.goalT || 'general'))}</span>
+          <span class="badge">${S.mins || 15} ${t('minUnit')}</span>
+          <span class="badge">${flagCnt ? `${flagCnt} ${t('healthFlags')}` : t('noFlags')}</span>
+        </div>`;
     }
+
+    const persistStep = () => {
+      if (stepKey === 'basics') {
+        const a = $('qAge')?.value, wt = $('qWeight')?.value, ht = $('qHeight')?.value;
+        if (a) S.p.age = a;
+        if (wt) S.p.weight = wt;
+        if (ht) S.p.height = ht;
+        if ($('qWaist')) S.p.waist = $('qWaist').value;
+        if ($('qKids')) S.p.kids = $('qKids').value || '0';
+      } else if (stepKey === 'fitness') {
+        if ($('qLevel')) S.p.level = $('qLevel').value;
+        if ($('qPlace')) S.p.place = $('qPlace').value;
+      } else if (stepKey === 'safety') {
+        let any = false;
+        el.querySelectorAll('[data-qflag]').forEach((cb) => {
+          S.p[cb.dataset.qflag] = cb.checked;
+          if (cb.checked) any = true;
+        });
+        S.p.none = !any;
+      }
+      saveState();
+    };
+
     el.innerHTML = `<div class="ob-shell">
       <div class="ob-head"><button type="button" class="btn-icon btn-ghost" id="obBack" ${n === 0 ? 'style="visibility:hidden"' : ''}>${ico(LANG_META[curLang].dir === 'rtl' ? 'arrow-right' : 'arrow-left')}</button><div class="ob-prog"><i style="width:${pct}%"></i></div><button type="button" class="btn-ghost btn-sm" id="obSkip">${t('skip')}</button></div>
-      <div class="ob-body ob-step-anim">${inner}</div>
+      <div class="ob-body ob-step-anim" style="overflow-y:auto;max-height:66dvh">${inner}</div>
       <div class="ob-foot"><button type="button" class="btn-primary btn-lg btn-block" id="obNext">${n + 1 < OB_STEPS.length ? t('next') : t('obStartBtn')}</button></div>
     </div>`;
-    $('obBack').onclick = () => openOnboarding(Math.max(0, n - 1));
-    $('obSkip').onclick = () => { el.hidden = true; };
-    $('obNext').onclick = () => { if (n + 1 < OB_STEPS.length) openOnboarding(n + 1); else { el.hidden = true; if (S.ok) go('home'); } };
+
+    $('obBack').onclick = () => { persistStep(); openOnboarding(Math.max(0, n - 1)); };
+    $('obSkip').onclick = () => { persistStep(); el.hidden = true; renderCurrentPage(false); };
+    $('obNext').onclick = () => {
+      persistStep();
+      if (n + 1 < OB_STEPS.length) {
+        openOnboarding(n + 1);
+      } else {
+        if (!S.p.age) S.p.age = '30';
+        if (!S.p.weight) S.p.weight = '65';
+        if (!S.p.height) S.p.height = '160';
+        S.ok = true;
+        saveState();
+        el.hidden = true;
+        burstConfetti();
+        go('home');
+      }
+    };
     el.querySelectorAll('[data-og]').forEach((b) => b.onclick = () => { S.goalT = b.dataset.og; saveState(); openOnboarding(n); });
-    el.querySelectorAll('[data-om]').forEach((b) => b.onclick = () => { S.mins = +b.dataset.om; saveState(); openOnboarding(n); });
+    el.querySelectorAll('[data-om]').forEach((b) => b.onclick = () => { persistStep(); S.mins = +b.dataset.om; saveState(); openOnboarding(n); });
     el.querySelectorAll('[data-op]').forEach((b) => b.onclick = () => { uiPrefs.palette = b.dataset.op; applyPrefs(); openOnboarding(n); });
     $('obDark')?.addEventListener('change', (e) => { uiPrefs.mode = e.target.checked ? 'dark' : 'light'; applyPrefs(); });
   }
@@ -5678,9 +5765,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     $('floatingQrBtn').hidden = true;
     $('appShell').hidden = false;
     $('bottomNav').hidden = false;
-    curPage = S.ok ? 'home' : 'profile';
+    curPage = 'home';
     renderNavShell();
     renderCurrentPage(true);
+    if (!S.ok) openOnboarding(0);
   }
 
   function signOut() {

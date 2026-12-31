@@ -140,37 +140,49 @@ export default async function handler(req, res) {
     }
     contents.push({ role: 'user', parts: [{ text: trimmed }] });
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const candidates = [
+      process.env.GEMINI_MODEL,
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash-lite',
+      'gemini-flash-latest'
+    ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
-    const upstream = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemInstruction }] },
-        contents,
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 280
-        }
-      })
-    });
+    let lastStatus = 0;
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const upstream = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemInstruction }] },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 280
+          }
+        })
+      });
 
-    if (!upstream.ok) {
-      return res.status(200).json({ ok: false, fallback: true, status: upstream.status });
+      lastStatus = upstream.status;
+      if (upstream.status === 404) continue;
+      if (!upstream.ok) {
+        return res.status(200).json({ ok: false, fallback: true, status: upstream.status, model });
+      }
+
+      const data = await upstream.json();
+      const reply = cleanText(
+        data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join(''),
+        1200
+      );
+
+      if (reply) {
+        return res.status(200).json({ ok: true, reply, model });
+      }
     }
 
-    const data = await upstream.json();
-    const reply = cleanText(
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join(''),
-      1200
-    );
-
-    if (!reply) {
-      return res.status(200).json({ ok: false, fallback: true, reason: 'empty_reply' });
-    }
-
-    return res.status(200).json({ ok: true, reply, model });
+    return res.status(200).json({ ok: false, fallback: true, status: lastStatus || 404 });
   } catch {
     return res.status(200).json({ ok: false, fallback: true, reason: 'network_error' });
   }

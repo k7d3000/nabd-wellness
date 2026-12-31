@@ -140,17 +140,37 @@ export default async function handler(req, res) {
     }
     contents.push({ role: 'user', parts: [{ text: trimmed }] });
 
-    const candidates = [
+    const baseCandidates = [
       process.env.GEMINI_MODEL,
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
+      'gemini-flash-lite-latest',
+      'gemini-3-flash-lite',
+      'gemini-3-flash',
+      'gemini-flash-latest',
       'gemini-2.5-flash-lite',
-      'gemini-2.0-flash-lite',
-      'gemini-flash-latest'
-    ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+      'gemini-2.5-flash'
+    ];
+
+    let discovered = [];
+    try {
+      const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (lr.ok) {
+        const ld = await lr.json();
+        discovered = (ld.models || [])
+          .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map((m) => String(m.name || '').replace(/^models\//, ''))
+          .filter((n) => /flash|lite/i.test(n) && !/image|tts|audio|embedding|live|robotics/i.test(n))
+          .sort((a, b) => (/lite/i.test(b) - /lite/i.test(a)));
+      }
+    } catch {}
+
+    const candidates = [...baseCandidates, ...discovered]
+      .filter((m, idx, arr) => m && arr.indexOf(m) === idx)
+      .slice(0, 8);
 
     let lastStatus = 0;
+    let lastModel = '';
     for (const model of candidates) {
+      lastModel = model;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const upstream = await fetch(url, {
         method: 'POST',
@@ -166,7 +186,7 @@ export default async function handler(req, res) {
       });
 
       lastStatus = upstream.status;
-      if (upstream.status === 404) continue;
+      if (upstream.status === 404 || upstream.status === 429 || upstream.status === 503) continue;
       if (!upstream.ok) {
         return res.status(200).json({ ok: false, fallback: true, status: upstream.status, model });
       }
@@ -182,7 +202,7 @@ export default async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({ ok: false, fallback: true, status: lastStatus || 404 });
+    return res.status(200).json({ ok: false, fallback: true, status: lastStatus || 404, model: lastModel });
   } catch {
     return res.status(200).json({ ok: false, fallback: true, reason: 'network_error' });
   }

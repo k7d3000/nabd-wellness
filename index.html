@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 112'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23D93B6A'/%3E%3Cstop offset='100%25' stop-color='%23E38548'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 100C57 97.6 16 70.5 14 41.5 12.6 21.8 27 10 42.5 10c8.7 0 15.1 4.8 17.5 11 2.4-6.2 8.8-11 17.5-11 15.5 0 29.9 11.8 28.5 31.5C104 70.5 63 97.6 60 100Z' fill='url(%23g)'/%3E%3Cpath d='M22 54h18l6.5-13 8 31 10-38 7.5 24 5.5-4H98' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=DM+Sans:wght@400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================================
    NABD DESIGN SYSTEM — Semantic Tokens (Zero !important, Light + Dark × 3 Palettes)
@@ -16,7 +16,7 @@
 :root {
   --font-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-latin: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-latin: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Radii & Spacing */
   --r-xs: 10px;
@@ -782,6 +782,36 @@ html[dir="rtl"] .drawer { transform: translateX(105%); }
   background: rgba(255, 255, 255, 0.22);
 }
 .tier-step.on .star-dot { background: #FFD166; color: #3B2300; }
+/* Real-Life Reward Tiers (Bronze / Silver / Gold) */
+.tier-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+@media (max-width: 780px) { .tier-cards { grid-template-columns: 1fr; } }
+.tier-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  padding: 18px; border-radius: var(--r-lg);
+  background: var(--surface-2); border: 1.5px solid var(--border);
+  transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.tier-card.unlocked { background: var(--surface); box-shadow: var(--shadow-sm); }
+.tier-card.tier-bronze { border-top: 4px solid #CD7F32; }
+.tier-card.tier-silver { border-top: 4px solid #94A3B8; }
+.tier-card.tier-gold   { border-top: 4px solid #EAB308; }
+.tier-card.unlocked.tier-bronze { border-color: rgba(205,127,50,0.55); border-top-color: #CD7F32; }
+.tier-card.unlocked.tier-silver { border-color: rgba(148,163,184,0.65); border-top-color: #94A3B8; }
+.tier-card.unlocked.tier-gold   { border-color: rgba(234,179,8,0.65); border-top-color: #EAB308; }
+.tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tier-medal {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  font-weight: 800; font-size: 1rem;
+}
+.tier-bronze .tier-medal { background: rgba(205,127,50,0.16); color: #B4691E; }
+.tier-silver .tier-medal { background: rgba(148,163,184,0.2); color: #64748B; }
+.tier-gold   .tier-medal { background: rgba(234,179,8,0.18); color: #B45309; }
+[data-theme="dark"] .tier-bronze .tier-medal { color: #E8A25B; }
+[data-theme="dark"] .tier-silver .tier-medal { color: #CBD5E1; }
+[data-theme="dark"] .tier-gold   .tier-medal { color: #FACC15; }
+.tier-perks { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-direction: column; gap: 7px; }
+.tier-perks li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.86rem; color: var(--ink-2); line-height: 1.45; }
+.tier-perks li svg.i-svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--primary); }
 .prog-banner .btn-white {
   background: #FFFFFF; color: var(--primary); border-color: transparent; font-weight: 700;
 }
@@ -2827,7 +2857,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       dateCol: 'Date', pointsRule: 'Full workout: 10 pts · Partial: 5 pts · Rest check-in: 2 pts (max 50/week).',
       toNextLevel: '{n} pts to next tier', topLevel: 'Top tier unlocked! Amazing consistency!',
       myBadges: 'My Badges', offersTitle: 'Partner Offers (Illustrative Examples)',
-      offersWarn: 'No signed partnerships yet — shown to demonstrate the rewards concept.',
+      offersWarn: 'Proposed rewards. Redemption opens once partners confirm these offers.',
       reached: 'Unlocked', locked: 'Locked',
       noteFromNabd: 'A Note from Nabd', sendEmail: 'Send via Email', last4w: 'Last 4 weeks',
       chalTitle: 'Challenges, Family & Stories', chalSub: 'Join gentle challenges and meet inspiring women',
@@ -3849,6 +3879,37 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     [600, L5('ذهبي', 'Gold', 'Dhahabu', 'Or', 'Gold')]
   ];
 
+  const REWARD_TIERS = [
+    {
+      id: 'bronze', pts: 100, cls: 'tier-bronze',
+      name: L5('برونزي', 'Bronze', 'Shaba', 'Bronze', 'Bronze'),
+      headline: L5('تذكرة يوم مجاني في نادٍ نسائي', 'Free 1-day women’s gym pass', 'Tiketi ya bure ya siku 1 ya gym ya wanawake', 'Pass gratuit 1 jour en salle féminine', 'Kostenloser 1-Tages-Pass fürs Frauen-Gym'),
+      perks: [
+        L5('دخول مجاني ليوم واحد في نادٍ رياضي نسائي مشارك', '1 free day pass at a participating women’s gym', 'Kuingia bure siku 1 kwenye gym ya wanawake', '1 entrée gratuite en salle de sport féminine', '1 kostenloser Tag im Partner-Frauenstudio'),
+        L5('خصم 15% على وجبة صحية أو عصير طبيعي', '15% off a healthy meal box or wellness café', 'Punguzo la 15% kwa mlo wa afya', '15 % sur un repas sain ou café bien-être', '15 % Rabatt auf eine gesunde Mahlzeit')
+      ]
+    },
+    {
+      id: 'silver', pts: 300, cls: 'tier-silver',
+      name: L5('فضي', 'Silver', 'Fedha', 'Argent', 'Silber'),
+      headline: L5('أسبوع مجاني في النادي + استشارة', 'Free 1-week gym pass + consultation', 'Wiki 1 bure ya gym + ushauri wa lishe', '1 semaine offerte en salle + bilan', '1 Woche Gratis-Gym + Beratung'),
+      perks: [
+        L5('اشتراك مجاني لمدة أسبوع كامل في نادٍ نسائي', 'Free 1-week full access at a women’s gym', 'Wiki 1 bure kamili kwenye gym ya wanawake', '1 semaine d’accès offert en salle féminine', '1 Woche kostenloses Training im Frauen-Gym'),
+        L5('جلسة تقييم لياقة أو تغذية مجانية 1-على-1', 'Free 1-on-1 fitness or nutrition consultation', 'Kipindi 1 cha bure cha ushauri wa lishe au mazoezi', '1 bilan nutrition ou fitness individuel offert', '1 kostenlose Fitness- oder Ernährungsberatung')
+      ]
+    },
+    {
+      id: 'gold', pts: 600, cls: 'tier-gold',
+      name: L5('ذهبي', 'Gold', 'Dhahabu', 'Or', 'Gold'),
+      headline: L5('شهر مجاني في النادي + جلسة استشفاء', 'Free 1-month gym + recovery spa session', 'Mwezi 1 bure wa gym + huduma ya spa', '1 mois offert en salle + séance spa', '1 Monat Gratis-Gym + Wellness-Session'),
+      perks: [
+        L5('عضوية مجانية لمدة شهر كامل في نادٍ رياضي نسائي', 'Free 1-month women’s gym membership', 'Uanachama wa bure wa mwezi 1 wa gym', '1 mois d’abonnement offert en salle féminine', '1 Monat kostenlose Frauen-Gym-Mitgliedschaft'),
+        L5('جلسة استشفاء أو علاج طبيعي / سبا مجانية', 'Free spa or physiotherapy recovery session', 'Kipindi cha bure cha spa au tiba ya mwili', '1 séance spa ou kiné récupération offerte', '1 kostenlose Spa- oder Physio-Regeneration'),
+        L5('هدية نبض للعناية واللياقة (سجادة + زجاجة ماء)', 'Nabd VIP wellness kit (mat + bottle)', 'Kifurushi cha VIP cha Nabd (mkeka + chupa)', 'Coffret VIP Nabd (tapis + gourde)', 'Nabd VIP Wellness-Set (Matte + Flasche)')
+      ]
+    }
+  ];
+
   /* ========================================================================
      5. APPLICATION CORE — STATE, CRYPTO, ROUTER & ALL 10 PAGES
      ======================================================================== */
@@ -4566,12 +4627,12 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     stretch: { base: 'stretch', dx: '12px', dy: '-3px',  dur: '2.8s' },
     sideleg: { base: 'stretch', dx: '10px', dy: '-4px',  dur: '2.3s' },
     calf:    { base: 'stretch', dx: '0px',  dy: '-10px', dur: '2.0s' },
-    calm:    { base: 'calm',    dx: '0px',  dy: '-6px',  dur: '3.6s' },
-    kegel:   { base: 'calm',    dx: '0px',  dy: '-6px',  dur: '3.4s' },
-    bridge:  { base: 'calm',    dx: '0px',  dy: '-9px',  dur: '2.6s' },
-    backext: { base: 'calm',    dx: '0px',  dy: '-8px',  dur: '2.6s' },
-    deadbug: { base: 'calm',    dx: '8px',  dy: '-5px',  dur: '2.4s' },
-    birddog: { base: 'calm',    dx: '9px',  dy: '-4px',  dur: '2.5s' }
+    calm:    { base: 'calm',    dx: '0px',  dy: '-6px',  dur: '3.6s', still: true },
+    kegel:   { base: 'calm',    dx: '0px',  dy: '-6px',  dur: '3.4s', still: true },
+    bridge:  { base: 'calm',    dx: '0px',  dy: '-9px',  dur: '2.6s', still: true },
+    backext: { base: 'calm',    dx: '0px',  dy: '-8px',  dur: '2.6s', still: true },
+    deadbug: { base: 'calm',    dx: '8px',  dy: '-5px',  dur: '2.4s', still: true },
+    birddog: { base: 'calm',    dx: '9px',  dy: '-4px',  dur: '2.5s', still: true }
   };
 
   function stopMotionHTML(motionKey, stageId, opts = {}) {
@@ -4745,8 +4806,32 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
           ${nx ? `<div class="pbar" style="margin-bottom:8px"><i style="width:${Math.round(((pt - LEVELS[lv][0]) / (nx[0] - LEVELS[lv][0])) * 100)}%"></i></div><p class="muted-xs">${t('toNextLevel', { n: nx[0] - pt })}</p>` : `<p class="badge badge-ok">${t('topLevel')}</p>`}
           <p class="muted-xs" style="margin-top:8px">${t('pointsRule')}</p>
         </div>
-        <div class="card anim-item" style="--i:1"><h3>${t('myBadges')}</h3><div class="stats-grid" style="margin-top:12px">${badges.map(([nm, on, ic]) => `<div class="stat-tile" style="align-items:center;text-align:center;opacity:${on ? 1 : 0.42}"><span style="color:${on ? 'var(--primary)' : 'var(--muted)'}">${ico(ic, 'i-lg')}</span><strong style="font-size:0.86rem">${pickL(nm)}</strong></div>`).join('')}</div></div>
-        <div class="card card-warn anim-item" style="--i:2"><h3>${t('offersTitle')}</h3><p>${t('offersWarn')}</p></div>`;
+        <div class="card anim-item" style="--i:1">
+          <div class="card-head">
+            <h3>${ico('trophy', 'i-sm')}<span>${pickL(L5('مكافآت حقيقية حسب مستواكِ', 'Partner Rewards', 'Zawadi Halisi za Viwango', 'Récompenses réelles par niveau', 'Echte Prämien nach Stufe'))}</span></h3>
+            <span class="badge badge-primary">${pickL(L5('برونزي · فضي · ذهبي', 'Bronze · Silver · Gold', 'Shaba · Fedha · Dhahabu', 'Bronze · Argent · Or', 'Bronze · Silber · Gold'))}</span>
+          </div>
+          <p class="muted-xs">${t('offersWarn')}</p>
+          <div class="tier-cards">${REWARD_TIERS.map((tr) => {
+            const unlocked = pt >= tr.pts;
+            const left = Math.max(0, tr.pts - pt);
+            return `<div class="tier-card ${tr.cls} ${unlocked ? 'unlocked' : ''}">
+              <div class="tier-head">
+                <div class="row" style="gap:10px">
+                  <span class="tier-medal">${ico(tr.id === 'gold' ? 'trophy' : 'star', 'i-sm')}</span>
+                  <div>
+                    <strong style="display:block;font-size:1.02rem">${pickL(tr.name)}</strong>
+                    <span class="muted-xs num">${tr.pts} ${pickL(L5('نقطة', 'pts', 'pointi', 'pts', 'Pkt'))}</span>
+                  </div>
+                </div>
+                <span class="badge ${unlocked ? 'badge-ok' : ''}">${unlocked ? pickL(L5('تحقّق المستوى', 'Tier reached', 'Kiwango kimefikiwa', 'Niveau atteint', 'Stufe erreicht')) : `${left} ${pickL(L5('متبقية', 'pts left', 'zimebaki', 'pts restants', 'Pkt offen'))}`}</span>
+              </div>
+              <p style="font-weight:700;font-size:0.9rem;margin:0;color:var(--ink)">${pickL(tr.headline)}</p>
+              <ul class="tier-perks">${tr.perks.map((pk) => `<li>${ico('check', 'i-sm')}<span>${pickL(pk)}</span></li>`).join('')}</ul>
+            </div>`;
+          }).join('')}</div>
+        </div>
+        <div class="card anim-item" style="--i:2"><h3>${t('myBadges')}</h3><div class="stats-grid" style="margin-top:12px">${badges.map(([nm, on, ic]) => `<div class="stat-tile" style="align-items:center;text-align:center;opacity:${on ? 1 : 0.42}"><span style="color:${on ? 'var(--primary)' : 'var(--muted)'}">${ico(ic, 'i-lg')}</span><strong style="font-size:0.86rem">${pickL(nm)}</strong></div>`).join('')}</div></div>`;
     }
 
     if (sub === 'report') {

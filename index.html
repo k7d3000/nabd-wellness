@@ -3949,19 +3949,24 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   }
 
   let customLogo = readLS(LOGO_KEY, null);
+  const SAFE_HEX_RE = /^#[0-9a-fA-F]{6}$/;
+  const SAFE_IMG_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   function applyCustomLogo(data) {
     customLogo = data;
     const h = document.documentElement;
-    if (data && data.primary) {
+    const pri = data && SAFE_HEX_RE.test(String(data.primary || '')) ? data.primary : '';
+    const sec = data && SAFE_HEX_RE.test(String(data.secondary || '')) ? data.secondary : pri;
+    if (pri) {
       h.dataset.customLogo = 'on';
-      h.style.setProperty('--custom-primary', data.primary);
-      h.style.setProperty('--custom-secondary', data.secondary || data.primary);
+      h.style.setProperty('--custom-primary', pri);
+      h.style.setProperty('--custom-secondary', sec);
     } else {
       delete h.dataset.customLogo;
       h.style.removeProperty('--custom-primary');
       h.style.removeProperty('--custom-secondary');
     }
-    const logoHTML = data && data.img ? `<img src="${data.img}" alt="Logo">` : nabdLogoSVG();
+    const safeImg = data && SAFE_IMG_RE.test(String(data.img || '')) ? data.img : '';
+    const logoHTML = safeImg ? `<img src="${safeImg}" alt="Logo">` : nabdLogoSVG();
     ['sideLogo', 'mobLogo', 'drawLogo'].forEach((id) => { const el = $(id); if (el) el.innerHTML = logoHTML; });
   }
 
@@ -4842,7 +4847,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
       return header + `
         <div class="card anim-item" style="--i:0">
           <h3>${t('noteFromNabd')}</h3>
-          <p>${pickL(L5(`عزيزتي ${whoName()}، أنجزتِ ${tot} من ${n * weeks.length} جلسة في آخر ${weeks.length} أسابيع. كل خطوة تقومين بها تُحسب لكِ!`, `Dear ${whoName()}, you completed ${tot} of ${n * weeks.length} sessions across the last ${weeks.length} weeks. Every step matters!`, `Mpendwa ${whoName()}, umekamilisha vipindi ${tot} kati ya ${n * weeks.length} wiki ${weeks.length} zilizopita.`, `Chère ${whoName()}, vous avez réalisé ${tot} séances sur ${n * weeks.length} ces ${weeks.length} dernières semaines.`, `Liebe ${whoName()}, du hast ${tot} von ${n * weeks.length} Einheiten in den letzten ${weeks.length} Wochen geschafft.`))}</p>
+          <p>${pickL(L5(`عزيزتي ${esc(whoName())}، أنجزتِ ${tot} من ${n * weeks.length} جلسة في آخر ${weeks.length} أسابيع. كل خطوة تقومين بها تُحسب لكِ!`, `Dear ${esc(whoName())}, you completed ${tot} of ${n * weeks.length} sessions across the last ${weeks.length} weeks. Every step matters!`, `Mpendwa ${esc(whoName())}, umekamilisha vipindi ${tot} kati ya ${n * weeks.length} wiki ${weeks.length} zilizopita.`, `Chère ${esc(whoName())}, vous avez réalisé ${tot} séances sur ${n * weeks.length} ces ${weeks.length} dernières semaines.`, `Liebe ${esc(whoName())}, du hast ${tot} von ${n * weeks.length} Einheiten in den letzten ${weeks.length} Wochen geschafft.`))}</p>
           <div class="stats-grid" style="margin:14px 0">
             <div class="stat-tile"><span class="label">${t('ckYes')}</span><span class="val">${full}</span></div>
             <div class="stat-tile"><span class="label">${t('ckPart')}</span><span class="val">${part}</span></div>

@@ -5183,14 +5183,53 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   PAGE_BINDERS.advisors = (el) => {
     el.querySelectorAll('[data-adv]').forEach((b) => b.onclick = () => { curAdv = b.dataset.adv; AudioStudio.playTap(); renderCurrentPage(false); });
     const box = $('advChatBox'); if (box) box.scrollTop = box.scrollHeight;
-    $('advSendForm')?.addEventListener('submit', (e) => {
+    $('advSendForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const q = $('advInput').value.trim(); if (!q) return;
-      advChat[curAdv] = advChat[curAdv] || [{ r: 'her', t: pickL(ADVISORS[curAdv].def) }];
-      advChat[curAdv].push({ r: 'me', t: q });
-      advChat[curAdv].push({ r: 'her', t: advisorReply(curAdv, q) });
-      $('advInput').value = '';
-      renderCurrentPage(false);
+      const inp = $('advInput'), btn = $('advSendForm')?.querySelector('button[type="submit"]');
+      const q = inp.value.trim(); if (!q) return;
+      const advId = curAdv;
+      advChat[advId] = advChat[advId] || [{ r: 'her', t: pickL(ADVISORS[advId].def) }];
+      const priorHistory = advChat[advId].slice(-8);
+      advChat[advId].push({ r: 'me', t: q });
+      inp.value = '';
+      if (btn) btn.disabled = true;
+
+      const chatBox = $('advChatBox');
+      if (chatBox) {
+        const uDiv = document.createElement('div');
+        uDiv.className = 'bubble me';
+        uDiv.textContent = q;
+        const tDiv = document.createElement('div');
+        tDiv.className = 'bubble her';
+        tDiv.style.opacity = '0.65';
+        tDiv.textContent = '…';
+        chatBox.append(uDiv, tDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      let reply = '';
+      try {
+        const resp = await fetch('/api/advisor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            advisorId: advId,
+            message: q,
+            history: priorHistory,
+            lang: curLang,
+            context: { name: S.name || '', goal: S.goalT || '', mins: S.mins || 15 }
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok && data.reply) reply = data.reply;
+        }
+      } catch (err) {}
+
+      if (!reply) reply = advisorReply(advId, q);
+      advChat[advId].push({ r: 'her', t: reply });
+      if (btn) btn.disabled = false;
+      if (curPage === 'advisors' && curAdv === advId) renderCurrentPage(false);
     });
   };
 
